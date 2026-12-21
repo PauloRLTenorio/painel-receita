@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14213d">
+<title>Painel de estudo · Receita Federal</title>
+<style>
+:root{--navy:#14213d;--ouro:#fca311;--bg:#eef1f7;--card:#fff;--tx:#1b1f2a;--mut:#667085;--line:#e4e8f1;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--azul:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.4;padding-bottom:40px}
+header{background:linear-gradient(135deg,#14213d,#233a6b);color:#fff;padding:18px 16px 70px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px}
+header .wrap{padding:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#c9d4f0}
+h1{margin:6px 0 0;font-size:17px;font-weight:600}
+.hero{display:flex;align-items:flex-end;gap:14px;margin-top:10px;flex-wrap:wrap}
+.hero .dias{font-size:64px;font-weight:800;line-height:1}
+.hero .dl{font-size:15px;color:#dbe4fb;padding-bottom:8px}
+.tl{margin-top:12px;height:8px;border-radius:6px;background:rgba(255,255,255,.18);position:relative}
+.tl i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ouro)}
+.tlr{display:flex;justify-content:space-between;font-size:11.5px;color:#b9c6e6;margin-top:5px}
+main{margin-top:-52px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,33,61,.09)}
+.card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--mut);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#f6f8fc;border-radius:12px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--navy)}
+.kpi span{font-size:11.5px;color:var(--mut)}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.hoje{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:110px;height:110px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:21px}.ring span{font-size:11px;color:var(--mut)}
+.lista{flex:1;min-width:200px}
+.it{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.it:first-child{border-top:0}
+.it input{margin-top:3px;width:18px;height:18px}
+.it small{display:block;color:var(--mut);font-size:12px}
+.tag{font-size:11px;border-radius:20px;padding:1px 8px;color:#fff;white-space:nowrap}
+.t-rev{background:var(--azul)}.t-sug{background:var(--ouro);color:#412a00}.t-atr{background:var(--bad)}
+.vazio{color:var(--mut);font-size:13.5px;padding:6px 0}
+.mat{padding:9px 0;border-top:1px solid var(--line)}
+.mat:first-of-type{border-top:0}
+.mh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+.mh b{font-weight:600}.mh span{font-size:12px;color:var(--mut);white-space:nowrap}
+.bar{height:9px;border-radius:6px;background:#e8ecf5;margin:6px 0 3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--azul)}
+.bar.q i{background:var(--ok)}
+.ms{font-size:11.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#eef2ff;color:#3730a3}
+.dias14{display:flex;align-items:flex-end;gap:4px;height:96px}
+.dias14 div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.dias14 i{width:100%;border-radius:5px 5px 0 0;background:var(--azul);min-height:2px}
+.dias14 i.meta{background:var(--ok)}
+.dias14 small{font-size:10px;color:var(--mut);margin-top:3px}
+.leg{font-size:11.5px;color:var(--mut);margin-top:6px}
+details.card summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary:after{content:'▾';color:var(--mut)}
+details.card[open] summary:after{content:'▴'}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:11.5px;font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.f label{font-size:12px;color:var(--mut);display:block}
+.f input,.f select{width:100%;padding:8px;border:1px solid #cbd2e1;border-radius:8px;font-size:15px;background:#fff}
+.f .w{grid-column:1/3}
+button.b{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer}
+button.b.s{background:#e8ecf5;color:var(--navy)}
+.cx{background:#fff7e0;border-left:4px solid var(--ouro);padding:9px 11px;border-radius:8px;font-size:13px;margin-top:10px}
+.nota{color:var(--mut);font-size:12px}
+.disc .row{display:flex;gap:10px;flex-wrap:wrap}
+.disc .box{flex:1;min-width:120px;background:#f6f8fc;border-radius:12px;padding:10px;text-align:center}
+.disc .box b{display:block;font-size:22px;color:var(--navy)}
+.disc .box span{font-size:11.5px;color:var(--mut)}
+footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><span>Receita Federal · Analista-Tributário</span><span id="hojeTxt"></span></div>
+  <div class="hero"><div class="dias" id="dias">–</div><div class="dl" id="diasTxt">dias para a prova<br><b>21/03/2027</b>, domingo</div></div>
+  <div class="tl"><i id="tlb" style="width:0"></i></div>
+  <div class="tlr"><span>início 22/12</span><span id="semTxt"></span><span>prova 21/03</span></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="card">
+  <h2>Hoje <small id="dataHoje"></small></h2>
+  <div class="hoje">
+    <div class="ring"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="47" fill="none" stroke="#e8ecf5" stroke-width="11"/><circle id="rg" cx="55" cy="55" r="47" fill="none" stroke="#2563eb" stroke-width="11" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
+      <div><b id="rgTxt">0h</b><span id="rgMeta">meta 4h30</span></div></div>
+    <div class="lista" id="paraHoje"></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="kpis">
+    <div class="kpi"><b id="kSem">0h</b><span>esta semana</span></div>
+    <div class="kpi"><b id="kTot">0h</b><span id="kTotS">de 0h do plano</span></div>
+    <div class="kpi"><b id="kSeq">0</b><span>dias seguidos</span></div>
+    <div class="kpi"><b id="kAc">–</b><span id="kAcS">acerto em questões</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Matérias por peso na prova <small>barra azul: horas · verde: questões</small></h2>
+  <div id="mats"></div>
+  <p class="leg">Peso em pontos de 250. Prioridade sugerida = peso × o que falta estudar.</p>
+</section>
+
+<section class="card">
+  <h2>Últimos 14 dias <small>horas por dia</small></h2>
+  <div class="dias14" id="dias14"></div>
+  <p class="leg"><span style="color:var(--ok)">■</span> bateu a meta do dia · <span style="color:var(--azul)">■</span> abaixo da meta</p>
+</section>
+
+<section class="card disc">
+  <h2>Discursiva <small>30 pts · 1 questão, de manhã</small></h2>
+  <div class="row">
+    <div class="box"><b id="dN">0</b><span>treinos feitos</span></div>
+    <div class="box"><b id="dMin">0</b><span>minutos escritos</span></div>
+    <div class="box"><b id="dUlt">–</b><span>último treino</span></div>
+  </div>
+  <div class="cx" id="dPlano"></div>
+  <div id="dLista"></div>
+</section>
+
+<details class="card" id="hist"><summary>Histórico de estudos</summary>
+  <div id="histT"></div>
+</details>
+
+<details class="card" id="anotar"><summary>Anotar manualmente (se eu não estiver por perto)</summary>
+  <p class="nota">Isto fica só neste aparelho. Depois toque em "Copiar resumo" e cole no chat comigo, que eu atualizo o painel de verdade.</p>
+  <div class="f">
+    <div><label>Data</label><input type="date" id="fData"></div>
+    <div><label>Minutos</label><input type="number" id="fMin" inputmode="numeric" placeholder="90"></div>
+    <div class="w"><label>Matéria</label><select id="fDisc"></select></div>
+    <div class="w"><label>Assunto</label><input id="fAss" placeholder="Ex.: IPI parte 1"></div>
+    <div><label>Tipo</label><select id="fTipo"><option>Videoaula</option><option>Leitura</option><option>Questões</option><option>Revisão</option><option>Discursiva</option><option>Simulado</option></select></div>
+    <div><label>Acertos / total (questões)</label><div style="display:flex;gap:6px"><input type="number" id="fAc" inputmode="numeric" placeholder="acertos"><input type="number" id="fTo" inputmode="numeric" placeholder="total"></div></div>
+  </div>
+  <p><button class="b" id="bAdd">Salvar neste aparelho</button> <button class="b s" id="bCopia">Copiar resumo para o Claude</button> <button class="b s" id="bLimpa">Apagar anotações locais</button></p>
+  <p class="nota" id="msg"></p>
+</details>
+
+</main>
+<footer id="rod"></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dt=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)};
+const add=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const hm=min=>{min=Math.round(min);const h=Math.floor(min/60),m=min%60;return h?h+'h'+(m?pad(m):''):m+'min'};
+const hh=min=>{const h=min/60;if(!h)return '0h';return (h<10?h.toFixed(1):Math.round(h))+'h'};
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],DSEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const KL='painel_receita_local_v1';
+let D=null,LOC=load();
+function load(){try{return JSON.parse(localStorage.getItem(KL))||{sessoes:[],revisoesFeitas:[],discTreinos:[]}}catch(e){return{sessoes:[],revisoesFeitas:[],discTreinos:[]}}}
+function save(){localStorage.setItem(KL,JSON.stringify(LOC))}
+const HOJE=(new URLSearchParams(location.search).get('hoje'))||iso(new Date());
+
+function demo(d){ // dados fictícios só para ver o layout: ?demo=1
+  const s=[],h=HOJE;
+  const mk=(n,disc,ass,tipo,min,ac,to)=>s.push({id:'d'+s.length,data:add(h,-n),disc,assunto:ass,tipo,min,acertos:ac||null,total:to||null});
+  mk(0,'legtrib','IPI, parte 1','Videoaula',75);mk(0,'legtrib','IPI','Questões',40,14,20);
+  mk(1,'aduaneira','Jurisdição aduaneira','Videoaula',90);mk(2,'dt','CTN: obrigação tributária','Videoaula',120);mk(2,'dt','CTN','Questões',45,17,25);
+  mk(3,'contab','Estoques e CMV','Videoaula',80);mk(4,'legtrib','IRPF','Videoaula',100);mk(5,'port','Concordância','Questões',50,18,30);
+  mk(6,'rlm','Probabilidade','Videoaula',60);mk(8,'aduaneira','Regimes especiais','Videoaula',110);mk(9,'dt','Crédito tributário','Videoaula',95);
+  mk(10,'ingles','Interpretação','Questões',30,9,15);mk(11,'legtrib','IRPJ','Videoaula',130);mk(12,'adm','Atos administrativos','Questões',40,12,20);
+  d.sessoes=s;d.discursiva.treinos=[{data:add(h,-3),tema:'Imunidade tributária',min:60,nota:null},{data:add(h,-9),tema:'Decadência',min:60,nota:null}];
+}
+
+fetch('dados.json?t='+Date.now()).then(r=>r.json()).then(j=>{D=j;if(new URLSearchParams(location.search).get('demo'))demo(D);init()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Não consegui carregar os dados.</p>')});
+
+function todasSessoes(){return [...D.sessoes,...LOC.sessoes.map(x=>({...x,local:1}))]}
+function todosTreinos(){return [...D.discursiva.treinos,...LOC.discTreinos]}
+function feitas(){return new Set([...D.revisoesFeitas,...LOC.revisoesFeitas])}
+
+function init(){
+  const C=D.config;
+  $('hojeTxt').textContent=DSEM[dt(HOJE).getDay()]+', '+dt(HOJE).getDate()+' '+MES[dt(HOJE).getMonth()];
+  $('dataHoje').textContent=dt(HOJE).getDate()+'/'+pad(dt(HOJE).getMonth()+1);
+  const dias=diff(HOJE,C.prova);
+  $('dias').textContent=Math.max(dias,0);
+  $('diasTxt').innerHTML=(dias===1?'dia':'dias')+' para a prova<br><b>21/03/2027</b>, domingo';
+  const tot=diff(C.inicio,C.prova),pas=Math.min(Math.max(diff(C.inicio,HOJE),0),tot);
+  $('tlb').style.width=(pas/tot*100)+'%';
+  $('semTxt').textContent=dias>0?Math.ceil(dias/7)+' semanas':'';
+  render();
+  $('fData').value=HOJE;
+  $('fDisc').innerHTML=D.disciplinas.map(x=>'<option value="'+x.id+'">'+x.nome+'</option>').join('');
+  $('rod').innerHTML='Plano de horas: duração dos cursos do Estratégia × '+C.fator+' (tempo de questões e revisão). Atualizado em '+C.atualizado.split('-').reverse().join('/')+'. Os dados vêm do arquivo que o Claude atualiza.';
+}
+
+function render(){
+  const C=D.config,S=todasSessoes();
+  const min=a=>a.reduce((s,x)=>s+(x.min||0),0);
+  const hojeMin=min(S.filter(x=>x.data===HOJE));
+  // anel do dia
+  const meta=C.metaHorasDia*60;
+  $('rg').style.strokeDashoffset=295.3*(1-Math.min(hojeMin/meta,1));
+  $('rg').style.stroke=hojeMin>=meta?'#16a34a':'#2563eb';
+  $('rgTxt').textContent=hm(hojeMin);$('rgMeta').textContent='meta '+hm(meta);
+  // semana (segunda a domingo)
+  const dw=(dt(HOJE).getDay()+6)%7,ini=add(HOJE,-dw);
+  $('kSem').textContent=hh(min(S.filter(x=>x.data>=ini&&x.data<=HOJE)));
+  const plano=D.disciplinas.reduce((s,x)=>s+(x.horas||0),0)*C.fator*60;
+  const estudado=min(S.filter(x=>x.tipo!=='Discursiva'));
+  $('kTot').textContent=hh(min(S));$('kTotS').textContent='de '+Math.round(plano/60)+'h do plano';
+  // sequência
+  const dias=new Set(S.map(x=>x.data));let seq=0,d=dias.has(HOJE)?HOJE:add(HOJE,-1);while(dias.has(d)){seq++;d=add(d,-1)}
+  $('kSeq').textContent=seq;
+  // questões
+  const q=S.filter(x=>x.total>0),ac=q.reduce((s,x)=>s+x.acertos,0),to=q.reduce((s,x)=>s+x.total,0);
+  $('kAc').textContent=to?Math.round(ac/to*100)+'%':'–';$('kAcS').textContent=to?'acerto em '+to+' questões':'acerto em questões';
+  // matérias
+  const por={};D.disciplinas.forEach(x=>por[x.id]={min:0,ac:0,to:0,ult:null});
+  S.forEach(x=>{const p=por[x.disc];if(!p)return;p.min+=x.min||0;if(x.total>0){p.ac+=x.acertos;p.to+=x.total}if(!p.ult||x.data>p.ult)p.ult=x.data});
+  const prior=D.disciplinas.filter(x=>x.horas).map(x=>{const pl=x.horas*C.fator*60,fe=Math.min(por[x.id].min/pl,1);return{x,score:x.pts*(1-fe)}}).sort((a,b)=>b.score-a.score);
+  const sug=prior.length?prior[0].x:null;
+  $('mats').innerHTML=D.disciplinas.map(x=>{
+    const p=por[x.id],pl=x.horas?x.horas*C.fator*60:0,pc=pl?Math.min(p.min/pl*100,100):0,qa=p.to?Math.round(p.ac/p.to*100):null;
+    const ult=p.ult?(diff(p.ult,HOJE)===0?'hoje':'há '+diff(p.ult,HOJE)+' d'):'ainda não começou';
+    return '<div class="mat"><div class="mh"><b>'+x.nome+(sug&&sug.id===x.id?' <span class="tag t-sug">estude hoje</span>':'')+'</b><span>'+x.pts+' pts</span></div>'+
+     (pl?'<div class="bar"><i style="width:'+pc+'%"></i></div>':'')+
+     (qa!==null?'<div class="bar q"><i style="width:'+qa+'%"></i></div>':'')+
+     '<div class="ms"><span class="pill">'+x.curso+'</span>'+(pl?'<span>'+hm(p.min)+' de '+hm(pl)+'</span>':'<span>'+hm(p.min)+' estudados</span>')+(qa!==null?'<span>acerto '+qa+'% ('+p.to+' q.)</span>':'')+'<span>'+ult+'</span></div></div>'}).join('');
+  // 14 dias
+  const arr=[];for(let i=13;i>=0;i--){const dd=add(HOJE,-i);arr.push({dd,m:min(S.filter(x=>x.data===dd))})}
+  const mx=Math.max(meta,...arr.map(a=>a.m));
+  $('dias14').innerHTML=arr.map(a=>'<div title="'+a.dd+': '+hm(a.m)+'"><i class="'+(a.m>=meta?'meta':'')+'" style="height:'+(a.m/mx*100)+'%"></i><small>'+dt(a.dd).getDate()+'</small></div>').join('');
+  // para hoje
+  const F=feitas(),rv=[];
+  S.filter(x=>x.tipo==='Videoaula'||x.tipo==='Leitura').forEach(x=>[1,7,30].forEach(n=>{const due=add(x.data,n),id=x.id+':'+n;if(!F.has(id)&&due<=HOJE)rv.push({id,due,x,n})}));
+  rv.sort((a,b)=>a.due.localeCompare(b.due));
+  let h='';
+  if(sug)h+='<div class="it"><span>📚</span><div>Sugestão de matéria: <b>'+sug.nome+'</b><small>'+(por[sug.id].min?'maior peso ainda por estudar':'comece por aqui: maior peso e pouco conteúdo')+'</small></div></div>';
+  rv.slice(0,5).forEach(r=>{const at=diff(r.due,HOJE);h+='<div class="it"><input type="checkbox" data-r="'+r.id+'"><div>Revisar: '+(nome(r.x.disc))+' · '+r.x.assunto+'<small><span class="tag t-rev">revisão de '+r.n+' dia'+(r.n>1?'s':'')+'</span> '+(at>0?'<span class="tag t-atr">atrasada '+at+' d</span>':'')+'</small></div></div>'});
+  if(rv.length>5)h+='<div class="vazio">e mais '+(rv.length-5)+' revisões…</div>';
+  if(HOJE>=C.inicio&&hojeMin===0&&!rv.length)h+='<div class="vazio">Nada registrado hoje ainda.</div>';
+  if(HOJE<C.inicio)h='<div class="vazio">O estudo começa em <b>22/12</b>. Até lá, descanse e deixe o ambiente pronto.</div>'+h;
+  $('paraHoje').innerHTML=h;
+  document.querySelectorAll('[data-r]').forEach(i=>i.onchange=()=>{LOC.revisoesFeitas.push(i.dataset.r);save();render()});
+  // discursiva
+  const T=todosTreinos().sort((a,b)=>b.data.localeCompare(a.data));
+  $('dN').textContent=T.length;$('dMin').textContent=T.reduce((s,x)=>s+(x.min||0),0);
+  $('dUlt').textContent=T.length?(diff(T[0].data,HOJE)===0?'hoje':'há '+diff(T[0].data,HOJE)+' d'):'–';
+  $('dPlano').innerHTML='<b>Plano:</b> '+D.discursiva.plano+(T.length?'':'<br>Ainda sem treinos. Quando fizer o primeiro, me conte o tema e o tempo.');
+  $('dLista').innerHTML=T.slice(0,5).map(x=>'<div class="it"><span>✍️</span><div>'+x.tema+'<small>'+x.data.split('-').reverse().join('/')+' · '+x.min+' min'+(x.nota!=null?' · nota '+x.nota:'')+'</small></div></div>').join('');
+  // histórico
+  const H=[...S].sort((a,b)=>b.data.localeCompare(a.data)||String(b.id).localeCompare(String(a.id))).slice(0,60);
+  $('histT').innerHTML=H.length?'<table><tr><th>Dia</th><th>Matéria / assunto</th><th class="n">Tempo</th></tr>'+H.map(x=>'<tr><td>'+dt(x.data).getDate()+'/'+pad(dt(x.data).getMonth()+1)+'</td><td>'+nome(x.disc)+'<br><span class="nota">'+x.tipo+' · '+x.assunto+(x.total?' · '+x.acertos+'/'+x.total:'')+(x.local?' · só neste aparelho':'')+'</span></td><td class="n">'+hm(x.min)+'</td></tr>').join('')+'</table>':'<p class="vazio">Nada registrado ainda.</p>';
+}
+const nome=id=>(D.disciplinas.find(x=>x.id===id)||{nome:id}).nome;
+
+$('bAdd').onclick=()=>{
+  const m=+$('fMin').value;if(!m){$('msg').textContent='Coloque os minutos.';return}
+  const tipo=$('fTipo').value;
+  if(tipo==='Discursiva')LOC.discTreinos.push({data:$('fData').value,tema:$('fAss').value||'sem tema',min:m,nota:null});
+  else LOC.sessoes.push({id:'L'+Date.now(),data:$('fData').value,disc:$('fDisc').value,assunto:$('fAss').value||'—',tipo,min:m,acertos:+$('fAc').value||null,total:+$('fTo').value||null});
+  save();$('fMin').value='';$('fAss').value='';$('fAc').value='';$('fTo').value='';$('msg').textContent='Salvo neste aparelho.';render();
+};
+$('bCopia').onclick=()=>{
+  const L=LOC.sessoes.map(x=>x.data+' · '+nome(x.disc)+' · '+x.assunto+' · '+x.tipo+' · '+x.min+' min'+(x.total?' · '+x.acertos+'/'+x.total:'')).concat(LOC.discTreinos.map(x=>x.data+' · Discursiva · '+x.tema+' · '+x.min+' min')),R=LOC.revisoesFeitas;
+  const t='Anotações do painel (Receita):\n'+(L.join('\n')||'(nenhuma)')+(R.length?'\nRevisões marcadas: '+R.join(', '):'');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('msg').textContent='Copiado. Cole no chat comigo.').catch(()=>{$('msg').textContent='Copie manualmente: '+t});
+};
+$('bLimpa').onclick=()=>{if(confirm('Apagar as anotações deste aparelho? (o que eu já passei para o painel não é apagado)')){LOC={sessoes:[],revisoesFeitas:[],discTreinos:[]};save();render()}};
+</script>
+</body>
+</html>

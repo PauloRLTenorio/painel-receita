@@ -1,0 +1,30 @@
+{
+  "config": {
+    "prova": "2027-03-21",
+    "inicio": "2026-12-22",
+    "fimEstudo": "2027-03-19",
+    "metaHorasDia": 4.5,
+    "fator": 1.5,
+    "atualizado": "2026-12-21"
+  },
+  "disciplinas": [
+    {"id":"legtrib","nome":"Legislação Tributária","pts":44,"bloco":"Específicas","curso":"Estratégia, Fábio Dutra","horas":18.1},
+    {"id":"aduaneira","nome":"Legislação Aduaneira","pts":44,"bloco":"Específicas","curso":"Estratégia, Ricardo Vale","horas":12.6},
+    {"id":"dt","nome":"Direito Tributário e Previdenciário","pts":40,"bloco":"Específicas","curso":"Estratégia (Fábio Dutra + Rubens Maurício)","horas":51.1},
+    {"id":"contab","nome":"Contabilidade Geral","pts":32,"bloco":"Específicas","curso":"Estratégia (a escolher)","horas":28.0},
+    {"id":"fluencia","nome":"Fluência em Dados","pts":10,"bloco":"Básicas","curso":"TI Descomplicada (a confirmar)","horas":null},
+    {"id":"port","nome":"Língua Portuguesa","pts":10,"bloco":"Básicas","curso":"Só questões","horas":null},
+    {"id":"rlm","nome":"Raciocínio Lógico e Estatística","pts":8,"bloco":"Básicas","curso":"Estratégia (RLM); Estatística só questões","horas":14.8},
+    {"id":"const","nome":"Direito Constitucional","pts":8,"bloco":"Básicas","curso":"Só questões","horas":null},
+    {"id":"adm","nome":"Direito Administrativo","pts":8,"bloco":"Básicas","curso":"Só questões","horas":null},
+    {"id":"admgeral","nome":"Adm. Geral, Pública e Finanças","pts":8,"bloco":"Básicas","curso":"Estratégia","horas":45.9},
+    {"id":"ingles","nome":"Língua Inglesa","pts":8,"bloco":"Básicas","curso":"Estratégia","horas":10.4},
+    {"id":"discursiva","nome":"Discursiva (DT e Previdenciário)","pts":30,"bloco":"Discursiva","curso":"Curso de técnica + treinos","horas":3.3}
+  ],
+  "sessoes": [],
+  "discursiva": {
+    "plano": "Copiar 3 dias, depois escrever sozinho com 60 min. Revisar em 1 e 7 dias.",
+    "treinos": []
+  },
+  "revisoesFeitas": []
+}

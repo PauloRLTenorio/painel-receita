@@ -212,9 +212,12 @@ function init(){
 let P=null,VER=null;
 const feitoPlano=()=>new Set([...(D.planoFeito||[]),...(LOC.plano||[])]);
 const nomeDisc=i=>i.disc==='rev'?'Revisão':nome(i.disc);
+let DET={};
+fetch('detalhe.json?'+Date.now()).then(r=>r.json()).then(j=>{DET=j;document.querySelectorAll('[data-det]').forEach(e=>e.outerHTML=det(e.dataset.det))}).catch(()=>{});
+const det=id=>{const x=DET[id];return x?'<small><b>'+x.r+'</b></small><small>'+x.t.join('<br>')+'</small>':'<span data-det="'+id+'"></span>'};
 function linha(i,data,F,marca){
   const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
-  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+'≈ '+hm(i.min*1.5)+' com questões</small></div></div>';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+'≈ '+hm(i.min*1.5)+' com questões</small>'+det(i.id)+'</div></div>';
 }
 const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
 const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);

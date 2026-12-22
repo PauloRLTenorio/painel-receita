@@ -79,6 +79,7 @@ button.b.s{background:#e8ecf5;color:var(--navy)}
 .disc .box b{display:block;font-size:22px;color:var(--navy)}
 .disc .box span{font-size:11.5px;color:var(--mut)}
 footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:var(--mut)}
+.resumo{margin:0 0 8px}.it.ok div{opacity:.5;text-decoration:line-through}#plano .it input{width:22px;height:22px}h3{font-size:14px;margin:14px 0 4px}
 </style>
 </head>
 <body>
@@ -92,13 +93,18 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 <main class="wrap">
 
 <section class="card">
-  <h2>Hoje <small id="dataHoje"></small></h2>
-  <div class="hoje">
-    <div class="ring"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="47" fill="none" stroke="#e8ecf5" stroke-width="11"/><circle id="rg" cx="55" cy="55" r="47" fill="none" stroke="#2563eb" stroke-width="11" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
-      <div><b id="rgTxt">0h</b><span id="rgMeta">meta 4h30</span></div></div>
-    <div class="lista" id="paraHoje"></div>
-  </div>
+  <h2>Estudar hoje <small id="dataHoje"></small></h2>
+  <div id="plano"></div>
+  <div class="lista" id="paraHoje"></div>
 </section>
+
+<section class="card" id="atrBox" hidden>
+  <h2>Ficou para trás <small id="atrN"></small></h2>
+  <div class="lista" id="atr"></div>
+</section>
+
+<details class="card"><summary>Próximos 7 dias de estudo</summary><div id="prox"></div></details>
+<details class="card"><summary>Bônus (férias e dias bons)</summary><p class="nota">Fora do mínimo. Só entra se o plano estiver em dia.</p><div id="bonus"></div></details>
 
 <section class="card">
   <div class="kpis">
@@ -112,7 +118,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 <section class="card">
   <h2>Matérias por peso na prova <small>barra azul: horas · verde: questões</small></h2>
   <div id="mats"></div>
-  <p class="leg">Peso em pontos de 250. Prioridade sugerida = peso × o que falta estudar.</p>
+  <p class="leg">Peso em pontos de 250. O que estudar em cada dia está no bloco do topo.</p>
 </section>
 
 <section class="card">
@@ -146,7 +152,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
     <div><label>Tipo</label><select id="fTipo"><option>Videoaula</option><option>Leitura</option><option>Questões</option><option>Revisão</option><option>Discursiva</option><option>Simulado</option></select></div>
     <div><label>Acertos / total (questões)</label><div style="display:flex;gap:6px"><input type="number" id="fAc" inputmode="numeric" placeholder="acertos"><input type="number" id="fTo" inputmode="numeric" placeholder="total"></div></div>
   </div>
-  <p><button class="b" id="bAdd">Salvar neste aparelho</button> <button class="b s" id="bCopia">Copiar resumo para o Claude</button> <button class="b s" id="bLimpa">Apagar anotações locais</button></p>
+  <p><button class="b" id="bAdd">Salvar neste aparelho</button> <button class="b s" id="bCopia">Copiar resumo para o Claude</button></p>
   <p class="nota" id="msg"></p>
 </details>
 
@@ -180,7 +186,7 @@ function demo(d){ // dados fictícios só para ver o layout: ?demo=1
   d.sessoes=s;d.discursiva.treinos=[{data:add(h,-3),tema:'Imunidade tributária',min:60,nota:null},{data:add(h,-9),tema:'Decadência',min:60,nota:null}];
 }
 
-fetch('dados.json?t='+Date.now()).then(r=>r.json()).then(j=>{D=j;if(new URLSearchParams(location.search).get('demo'))demo(D);init()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Não consegui carregar os dados.</p>')});
+Promise.all(['dados.json','plano.json'].map(f=>fetch(f+'?t='+Date.now()).then(r=>r.json()))).then(([j,p])=>{D=j;P=p;if(new URLSearchParams(location.search).get('demo'))demo(D);init()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Não consegui carregar os dados.</p>')});
 
 function todasSessoes(){return [...D.sessoes,...LOC.sessoes.map(x=>({...x,local:1}))]}
 function todosTreinos(){return [...D.discursiva.treinos,...LOC.discTreinos]}
@@ -190,16 +196,49 @@ function init(){
   const C=D.config;
   $('hojeTxt').textContent=DSEM[dt(HOJE).getDay()]+', '+dt(HOJE).getDate()+' '+MES[dt(HOJE).getMonth()];
   $('dataHoje').textContent=dt(HOJE).getDate()+'/'+pad(dt(HOJE).getMonth()+1);
-  const dias=diff(HOJE,C.prova);
+  const dias=Object.keys(P.dias).filter(x=>x>=HOJE).length;
   $('dias').textContent=Math.max(dias,0);
-  $('diasTxt').innerHTML=(dias===1?'dia':'dias')+' para a prova<br><b>21/03/2027</b>, domingo';
+  $('diasTxt').innerHTML=(dias===1?'dia':'dias')+' de estudo até a prova<br>sem sábados · prova <b>21/03</b>';
   const tot=diff(C.inicio,C.prova),pas=Math.min(Math.max(diff(C.inicio,HOJE),0),tot);
   $('tlb').style.width=(pas/tot*100)+'%';
-  $('semTxt').textContent=dias>0?Math.ceil(dias/7)+' semanas':'';
+  $('semTxt').textContent=dias>0?Math.ceil(diff(HOJE,C.prova)/7)+' semanas':'';
   render();
   $('fData').value=HOJE;
   $('fDisc').innerHTML=D.disciplinas.map(x=>'<option value="'+x.id+'">'+x.nome+'</option>').join('');
   $('rod').innerHTML='Plano de horas: duração dos cursos do Estratégia × '+C.fator+' (tempo de questões e revisão). Atualizado em '+C.atualizado.split('-').reverse().join('/')+'. Os dados vêm do arquivo que o Claude atualiza.';
+}
+
+let P=null;
+const feitoPlano=()=>new Set([...(D.planoFeito||[]),...(LOC.plano||[])]);
+const nomeDisc=i=>i.disc==='rev'?'Revisão':nome(i.disc);
+function linha(i,data,F,marca){
+  const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+hm(i.min)+' de leitura</small></div></div>';
+}
+const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
+const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);
+function desenhaPlano(){
+  const F=feitoPlano(),datas=Object.keys(P.dias).sort(),d=P.dias[HOJE];
+  let h='';
+  if(d){
+    const ids=[...d.itens.map(i=>i.id)].concat(d.q?[d.q.id]:[]),n=ids.filter(x=>F.has(x)).length;
+    h='<p class="resumo"><b>'+hm(d.leit)+'</b> de leitura + <b>'+hm(d.ques)+'</b> de questões · '+n+' de '+ids.length+' feitos</p><div class="lista">'+d.itens.map(i=>linha(i,'',F,1)).join('')+linhaQ(d.q,F,1)+'</div><p class="nota">As questões do dia: resolva as dos capítulos que leu e a bateria acima. Vídeo é extra.</p>';
+  }else{
+    const p=datas.find(x=>x>HOJE);
+    h='<p class="resumo">Hoje não tem meta.'+(p?' Próximo dia: <b>'+br(p)+'</b>.':'')+'</p>';
+  }
+  $('plano').innerHTML=h;
+  const atr=[];datas.filter(x=>x<HOJE).forEach(x=>P.dias[x].itens.forEach(i=>{if(!F.has(i.id))atr.push([x,i])}));
+  $('atrBox').hidden=!atr.length;$('atrN').textContent=atr.length+' item(ns)';
+  $('atr').innerHTML=atr.slice(0,8).map(([x,i])=>linha(i,br(x),F,1)).join('')+(atr.length>8?'<div class="vazio">e mais '+(atr.length-8)+'…</div>':'');
+  $('prox').innerHTML=datas.filter(x=>x>HOJE).slice(0,7).map(x=>'<h3>'+br(x)+' · '+hm(P.dias[x].leit+P.dias[x].ques)+'</h3><div class="lista">'+P.dias[x].itens.map(i=>linha(i,'',F,0)).join('')+linhaQ(P.dias[x].q,F,0)+'</div>').join('');
+  const g={};P.bonus.forEach(b=>(g[b.disc]=g[b.disc]||[]).push(b));
+  $('bonus').innerHTML=Object.entries(g).map(([k,v])=>'<h3>'+nome(k)+'</h3><p class="nota">'+v.map(b=>b.cap+' ('+hm(b.min)+')').join(' · ')+'</p>').join('');
+  document.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{
+    LOC.plano=LOC.plano||[];
+    if(c.checked)LOC.plano.push(c.dataset.p);else LOC.plano=LOC.plano.filter(x=>x!==c.dataset.p);
+    save();render();
+  });
 }
 
 function render(){
@@ -208,9 +247,7 @@ function render(){
   const hojeMin=min(S.filter(x=>x.data===HOJE));
   // anel do dia
   const meta=C.metaHorasDia*60;
-  $('rg').style.strokeDashoffset=295.3*(1-Math.min(hojeMin/meta,1));
-  $('rg').style.stroke=hojeMin>=meta?'#16a34a':'#2563eb';
-  $('rgTxt').textContent=hm(hojeMin);$('rgMeta').textContent='meta '+hm(meta);
+  desenhaPlano();
   // semana (segunda a domingo)
   const dw=(dt(HOJE).getDay()+6)%7,ini=add(HOJE,-dw);
   $('kSem').textContent=hh(min(S.filter(x=>x.data>=ini&&x.data<=HOJE)));
@@ -231,7 +268,7 @@ function render(){
   $('mats').innerHTML=D.disciplinas.map(x=>{
     const p=por[x.id],pl=x.horas?x.horas*C.fator*60:0,pc=pl?Math.min(p.min/pl*100,100):0,qa=p.to?Math.round(p.ac/p.to*100):null;
     const ult=p.ult?(diff(p.ult,HOJE)===0?'hoje':'há '+diff(p.ult,HOJE)+' d'):'ainda não começou';
-    return '<div class="mat"><div class="mh"><b>'+x.nome+(sug&&sug.id===x.id?' <span class="tag t-sug">estude hoje</span>':'')+'</b><span>'+x.pts+' pts</span></div>'+
+    return '<div class="mat"><div class="mh"><b>'+x.nome+((P.dias[HOJE]||{itens:[]}).itens.some(i=>i.disc===x.id)?' <span class="tag t-sug">no plano de hoje</span>':'')+'</b><span>'+x.pts+' pts</span></div>'+
      (pl?'<div class="bar"><i style="width:'+pc+'%"></i></div>':'')+
      (qa!==null?'<div class="bar q"><i style="width:'+qa+'%"></i></div>':'')+
      '<div class="ms"><span class="pill">'+x.curso+'</span>'+(pl?'<span>'+hm(p.min)+' de '+hm(pl)+'</span>':'<span>'+hm(p.min)+' estudados</span>')+(qa!==null?'<span>acerto '+qa+'% ('+p.to+' q.)</span>':'')+'<span>'+ult+'</span></div></div>'}).join('');
@@ -244,11 +281,11 @@ function render(){
   S.filter(x=>x.tipo==='Videoaula'||x.tipo==='Leitura').forEach(x=>[1,7,30].forEach(n=>{const due=add(x.data,n),id=x.id+':'+n;if(!F.has(id)&&due<=HOJE)rv.push({id,due,x,n})}));
   rv.sort((a,b)=>a.due.localeCompare(b.due));
   let h='';
-  if(sug)h+='<div class="it"><span>📚</span><div>Sugestão de matéria: <b>'+sug.nome+'</b><small>'+(por[sug.id].min?'maior peso ainda por estudar':'comece por aqui: maior peso e pouco conteúdo')+'</small></div></div>';
+  if(0)h+='<div class="it"><span>📚</span><div>Sugestão de matéria: <b>'+sug.nome+'</b><small>'+(por[sug.id].min?'maior peso ainda por estudar':'comece por aqui: maior peso e pouco conteúdo')+'</small></div></div>';
   rv.slice(0,5).forEach(r=>{const at=diff(r.due,HOJE);h+='<div class="it"><input type="checkbox" data-r="'+r.id+'"><div>Revisar: '+(nome(r.x.disc))+' · '+r.x.assunto+'<small><span class="tag t-rev">revisão de '+r.n+' dia'+(r.n>1?'s':'')+'</span> '+(at>0?'<span class="tag t-atr">atrasada '+at+' d</span>':'')+'</small></div></div>'});
   if(rv.length>5)h+='<div class="vazio">e mais '+(rv.length-5)+' revisões…</div>';
-  if(HOJE>=C.inicio&&hojeMin===0&&!rv.length)h+='<div class="vazio">Nada registrado hoje ainda.</div>';
-  if(HOJE<C.inicio)h='<div class="vazio">O estudo começa em <b>22/12</b>. Até lá, descanse e deixe o ambiente pronto.</div>'+h;
+  
+  
   $('paraHoje').innerHTML=h;
   document.querySelectorAll('[data-r]').forEach(i=>i.onchange=()=>{LOC.revisoesFeitas.push(i.dataset.r);save();render()});
   // discursiva
@@ -271,11 +308,10 @@ $('bAdd').onclick=()=>{
   save();$('fMin').value='';$('fAss').value='';$('fAc').value='';$('fTo').value='';$('msg').textContent='Salvo neste aparelho.';render();
 };
 $('bCopia').onclick=()=>{
-  const L=LOC.sessoes.map(x=>x.data+' · '+nome(x.disc)+' · '+x.assunto+' · '+x.tipo+' · '+x.min+' min'+(x.total?' · '+x.acertos+'/'+x.total:'')).concat(LOC.discTreinos.map(x=>x.data+' · Discursiva · '+x.tema+' · '+x.min+' min')),R=LOC.revisoesFeitas;
-  const t='Anotações do painel (Receita):\n'+(L.join('\n')||'(nenhuma)')+(R.length?'\nRevisões marcadas: '+R.join(', '):'');
+  const L=LOC.sessoes.map(x=>x.data+' · '+nome(x.disc)+' · '+x.assunto+' · '+x.tipo+' · '+x.min+' min'+(x.total?' · '+x.acertos+'/'+x.total:'')).concat(LOC.discTreinos.map(x=>x.data+' · Discursiva · '+x.tema+' · '+x.min+' min')),R=LOC.revisoesFeitas,PF=LOC.plano||[];
+  const t='Anotações do painel (Receita):\n'+(L.join('\n')||'(nenhuma)')+(R.length?'\nRevisões marcadas: '+R.join(', '):'')+(PF.length?'\nPlano feito: '+PF.join('; '):'');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('msg').textContent='Copiado. Cole no chat comigo.').catch(()=>{$('msg').textContent='Copie manualmente: '+t});
 };
-$('bLimpa').onclick=()=>{if(confirm('Apagar as anotações deste aparelho? (o que eu já passei para o painel não é apagado)')){LOC={sessoes:[],revisoesFeitas:[],discTreinos:[]};save();render()}};
 </script>
 </body>
 </html>

@@ -379,10 +379,11 @@ function mostrarNuvem(){
   const el=document.getElementById('nuvem');if(!el)return;
   const entrar='<button type="button" id="nvEntrar">Entrar com Google</button>';
   const txt={carregando:'☁️ Conectando…',fora:'⚠️ O progresso está só neste aparelho. '+entrar,
-    ok:'☁️ Salvo na nuvem · '+NU.hora,enviando:'☁️ Salvando…',
+    ok:'☁️ Salvo na nuvem · '+NU.hora+'<br>Conectado: <b></b>',enviando:'☁️ Salvando…',
     erro:'⚠️ Não consegui enviar agora. Está guardado aqui e vai depois.',
     negado:'⚠️ Essa conta não é a dona do painel. '+entrar}[NU.estado];
   el.innerHTML=txt;el.className='nuvem '+NU.estado;
+  const quem=el.querySelector('b');if(quem&&NU.quem)quem.textContent=NU.quem.email||NU.quem.displayName||'';
   const b=document.getElementById('nvEntrar');
   if(b)b.onclick=async()=>{
     if(!NV)return;

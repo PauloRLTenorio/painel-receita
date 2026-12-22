@@ -14,7 +14,7 @@
       "pts": 44,
       "bloco": "Específicas",
       "curso": "Estratégia, Fábio Dutra",
-      "horas": 18.1
+      "horas": 18.0
     },
     {
       "id": "aduaneira",
@@ -38,7 +38,7 @@
       "pts": 32,
       "bloco": "Específicas",
       "curso": "Estratégia (a escolher)",
-      "horas": 28.0
+      "horas": 19.0
     },
     {
       "id": "fluencia",
@@ -46,39 +46,39 @@
       "pts": 10,
       "bloco": "Básicas",
       "curso": "TI Descomplicada (a confirmar)",
-      "horas": null
+      "horas": 23.3
     },
     {
       "id": "port",
       "nome": "Língua Portuguesa",
       "pts": 10,
       "bloco": "Básicas",
-      "curso": "Só questões",
-      "horas": null
+      "curso": "Estratégia (LDI), o que mais cai",
+      "horas": 10.5
     },
     {
       "id": "rlm",
       "nome": "Raciocínio Lógico e Estatística",
       "pts": 8,
       "bloco": "Básicas",
-      "curso": "Estratégia (RLM); Estatística só questões",
-      "horas": 14.8
+      "curso": "Estratégia (LDI), o que mais cai",
+      "horas": 7.9
     },
     {
       "id": "const",
       "nome": "Direito Constitucional",
       "pts": 8,
       "bloco": "Básicas",
-      "curso": "Só questões",
-      "horas": null
+      "curso": "Estratégia (LDI), o que mais cai",
+      "horas": 11.6
     },
     {
       "id": "adm",
       "nome": "Direito Administrativo",
       "pts": 8,
       "bloco": "Básicas",
-      "curso": "Só questões",
-      "horas": null
+      "curso": "Estratégia (LDI), o que mais cai",
+      "horas": 13.9
     },
     {
       "id": "admgeral",
@@ -86,7 +86,7 @@
       "pts": 8,
       "bloco": "Básicas",
       "curso": "Estratégia",
-      "horas": 45.9
+      "horas": 16.3
     },
     {
       "id": "ingles",
@@ -94,7 +94,7 @@
       "pts": 8,
       "bloco": "Básicas",
       "curso": "Estratégia",
-      "horas": 10.4
+      "horas": 2.6
     },
     {
       "id": "discursiva",

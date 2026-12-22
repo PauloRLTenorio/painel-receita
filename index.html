@@ -80,6 +80,7 @@ button.b.s{background:#e8ecf5;color:var(--navy)}
 .disc .box span{font-size:11.5px;color:var(--mut)}
 footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:var(--mut)}
 .resumo{margin:0 0 8px}.it.ok div{opacity:.5;text-decoration:line-through}#plano .it input{width:22px;height:22px}h3{font-size:14px;margin:14px 0 4px}
+.nav{display:flex;align-items:center;gap:8px}.nav h2{flex:1;text-align:center;margin:0}.nav button{width:44px;height:38px;font-size:24px;border:1px solid #cfd6e6;border-radius:10px;background:#fff;color:#2563eb;cursor:pointer}.nav button:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -93,7 +94,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 <main class="wrap">
 
 <section class="card">
-  <h2>Estudar hoje <small id="dataHoje"></small></h2>
+  <div class="nav"><button type="button" id="ant" aria-label="Dia anterior">‹</button><h2 id="tit">Estudar hoje</h2><button type="button" id="seg" aria-label="Próximo dia">›</button></div><small id="dataHoje" hidden></small>
   <div id="plano"></div>
   <div class="lista" id="paraHoje"></div>
 </section>
@@ -208,25 +209,25 @@ function init(){
   $('rod').innerHTML='Plano de horas: duração dos cursos do Estratégia × '+C.fator+' (tempo de questões e revisão). Atualizado em '+C.atualizado.split('-').reverse().join('/')+'. Os dados vêm do arquivo que o Claude atualiza.';
 }
 
-let P=null;
+let P=null,VER=null;
 const feitoPlano=()=>new Set([...(D.planoFeito||[]),...(LOC.plano||[])]);
 const nomeDisc=i=>i.disc==='rev'?'Revisão':nome(i.disc);
 function linha(i,data,F,marca){
   const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
-  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+hm(i.min)+' de leitura</small></div></div>';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+'≈ '+hm(i.min*1.5)+' com questões</small></div></div>';
 }
 const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
 const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);
 function desenhaPlano(){
-  const F=feitoPlano(),datas=Object.keys(P.dias).sort(),d=P.dias[HOJE];
-  let h='';
-  if(d){
-    const ids=[...d.itens.map(i=>i.id)].concat(d.q?[d.q.id]:[]),n=ids.filter(x=>F.has(x)).length;
-    h='<p class="resumo"><b>'+hm(d.leit)+'</b> de leitura + <b>'+hm(d.ques)+'</b> de questões · '+n+' de '+ids.length+' feitos</p><div class="lista">'+d.itens.map(i=>linha(i,'',F,1)).join('')+linhaQ(d.q,F,1)+'</div><p class="nota">As questões do dia: resolva as dos capítulos que leu e a bateria acima. Vídeo é extra.</p>';
-  }else{
-    const p=datas.find(x=>x>HOJE);
-    h='<p class="resumo">Hoje não tem meta.'+(p?' Próximo dia: <b>'+br(p)+'</b>.':'')+'</p>';
-  }
+  const F=feitoPlano(),datas=Object.keys(P.dias).sort();
+  if(!VER)VER=P.dias[HOJE]?HOJE:(datas.find(x=>x>HOJE)||datas[datas.length-1]);
+  const d=P.dias[VER],k=datas.indexOf(VER);
+  $('tit').textContent=VER===HOJE?'Estudar hoje':'Meta de '+br(VER);
+  $('ant').disabled=k<=0;$('seg').disabled=k>=datas.length-1;
+  $('ant').onclick=()=>{VER=datas[k-1];desenhaPlano()};$('seg').onclick=()=>{VER=datas[k+1];desenhaPlano()};
+  const ids=d.itens.map(i=>i.id).concat(d.q?[d.q.id]:[]),n=ids.filter(x=>F.has(x)).length;
+  const h=(!P.dias[HOJE]&&k===datas.findIndex(x=>x>HOJE)?'<p class="nota">Hoje não tem meta. Este é o próximo dia.</p>':'')+
+    '<p class="resumo">Cerca de <b>'+hm(d.leit+d.ques)+'</b> com as questões · '+n+' de '+ids.length+' feitos</p><div class="lista">'+d.itens.map(i=>linha(i,'',F,1)).join('')+linhaQ(d.q,F,1)+'</div><p class="nota">Leia o capítulo no LDI e faça as questões que estão nele. Vídeo é extra.</p>';
   $('plano').innerHTML=h;
   const atr=[];datas.filter(x=>x<HOJE).forEach(x=>P.dias[x].itens.forEach(i=>{if(!F.has(i.id))atr.push([x,i])}));
   $('atrBox').hidden=!atr.length;$('atrN').textContent=atr.length+' item(ns)';
@@ -268,7 +269,7 @@ function render(){
   $('mats').innerHTML=D.disciplinas.map(x=>{
     const p=por[x.id],pl=x.horas?x.horas*C.fator*60:0,pc=pl?Math.min(p.min/pl*100,100):0,qa=p.to?Math.round(p.ac/p.to*100):null;
     const ult=p.ult?(diff(p.ult,HOJE)===0?'hoje':'há '+diff(p.ult,HOJE)+' d'):'ainda não começou';
-    return '<div class="mat"><div class="mh"><b>'+x.nome+((P.dias[HOJE]||{itens:[]}).itens.some(i=>i.disc===x.id)?' <span class="tag t-sug">no plano de hoje</span>':'')+'</b><span>'+x.pts+' pts</span></div>'+
+    return '<div class="mat"><div class="mh"><b>'+x.nome+([...((P.dias[HOJE]||{}).itens||[]),(P.dias[HOJE]||{}).q].some(i=>i&&i.disc===x.id)?' <span class="tag t-sug">no plano de hoje</span>':'')+'</b><span>'+x.pts+' pts</span></div>'+
      (pl?'<div class="bar"><i style="width:'+pc+'%"></i></div>':'')+
      (qa!==null?'<div class="bar q"><i style="width:'+qa+'%"></i></div>':'')+
      '<div class="ms"><span class="pill">'+x.curso+'</span>'+(pl?'<span>'+hm(p.min)+' de '+hm(pl)+'</span>':'<span>'+hm(p.min)+' estudados</span>')+(qa!==null?'<span>acerto '+qa+'% ('+p.to+' q.)</span>':'')+'<span>'+ult+'</span></div></div>'}).join('');

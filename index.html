@@ -83,6 +83,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 .nav{display:flex;align-items:center;gap:8px}.nav h2{flex:1;text-align:center;margin:0}.nav button{width:44px;height:38px;font-size:24px;border:1px solid #cfd6e6;border-radius:10px;background:#fff;color:#2563eb;cursor:pointer}.nav button:disabled{opacity:.3}
 .tops label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px;cursor:pointer}
 .tops input{width:20px;height:20px;flex:none;margin:0}
+.nuvem{font-size:13px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#eef2ff;color:#1f2a55}.nuvem.fora,.nuvem.negado,.nuvem.erro{background:#fff4d6;color:#6b4e00}.nuvem.ok{background:#e7f6ec;color:#14532d}.nuvem button{margin-left:6px;padding:6px 12px;border-radius:8px;border:0;background:#2f55d4;color:#fff;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -97,6 +98,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 
 <section class="card">
   <div class="nav"><button type="button" id="ant" aria-label="Dia anterior">‹</button><h2 id="tit">Estudar hoje</h2><button type="button" id="seg" aria-label="Próximo dia">›</button></div><small id="dataHoje" hidden></small>
+  <div id="nuvem" class="nuvem"></div>
   <div id="plano"></div>
   <div class="lista" id="paraHoje"></div>
 </section>
@@ -146,7 +148,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 </details>
 
 <details class="card" id="anotar"><summary>Anotar manualmente (se eu não estiver por perto)</summary>
-  <p class="nota">Isto fica só neste aparelho. Depois toque em "Copiar resumo" e cole no chat comigo, que eu atualizo o painel de verdade.</p>
+  <p class="nota">Com a conta Google conectada (no alto), isto vai para a nuvem e aparece nos seus outros aparelhos.</p>
   <div class="f">
     <div><label>Data</label><input type="date" id="fData"></div>
     <div><label>Minutos</label><input type="number" id="fMin" inputmode="numeric" placeholder="90"></div>
@@ -155,7 +157,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
     <div><label>Tipo</label><select id="fTipo"><option>Videoaula</option><option>Leitura</option><option>Questões</option><option>Revisão</option><option>Discursiva</option><option>Simulado</option></select></div>
     <div><label>Acertos / total (questões)</label><div style="display:flex;gap:6px"><input type="number" id="fAc" inputmode="numeric" placeholder="acertos"><input type="number" id="fTo" inputmode="numeric" placeholder="total"></div></div>
   </div>
-  <p><button class="b" id="bAdd">Salvar neste aparelho</button> <button class="b s" id="bCopia">Copiar resumo para o Claude</button></p>
+  <p><button class="b" id="bAdd">Salvar</button> <button class="b s" id="bCopia">Copiar resumo para o Claude</button></p>
   <p class="nota" id="msg"></p>
 </details>
 
@@ -175,7 +177,7 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 const KL='painel_receita_local_v1';
 let D=null,LOC=load();
 function load(){try{return JSON.parse(localStorage.getItem(KL))||{sessoes:[],revisoesFeitas:[],discTreinos:[]}}catch(e){return{sessoes:[],revisoesFeitas:[],discTreinos:[]}}}
-function save(){localStorage.setItem(KL,JSON.stringify(LOC))}
+function save(){localStorage.setItem(KL,JSON.stringify(LOC));agendarNuvem()}
 const HOJE=(new URLSearchParams(location.search).get('hoje'))||iso(new Date());
 
 function demo(d){ // dados fictícios só para ver o layout: ?demo=1
@@ -256,6 +258,7 @@ function desenhaPlano(){
       c.checked?S.add(p):S.delete(p);
       tops.every(x=>S.has(x))?S.add(cap):S.delete(cap);
     }
+    anotar(new Set(LOC.plano),S);
     LOC.plano=[...S];
     save();render();
   });
@@ -325,13 +328,76 @@ $('bAdd').onclick=()=>{
   const tipo=$('fTipo').value;
   if(tipo==='Discursiva')LOC.discTreinos.push({data:$('fData').value,tema:$('fAss').value||'sem tema',min:m,nota:null});
   else LOC.sessoes.push({id:'L'+Date.now(),data:$('fData').value,disc:$('fDisc').value,assunto:$('fAss').value||'—',tipo,min:m,acertos:+$('fAc').value||null,total:+$('fTo').value||null});
-  save();$('fMin').value='';$('fAss').value='';$('fAc').value='';$('fTo').value='';$('msg').textContent='Salvo neste aparelho.';render();
+  save();$('fMin').value='';$('fAss').value='';$('fAc').value='';$('fTo').value='';$('msg').textContent='Salvo.';render();
 };
 $('bCopia').onclick=()=>{
   const L=LOC.sessoes.map(x=>x.data+' · '+nome(x.disc)+' · '+x.assunto+' · '+x.tipo+' · '+x.min+' min'+(x.total?' · '+x.acertos+'/'+x.total:'')).concat(LOC.discTreinos.map(x=>x.data+' · Discursiva · '+x.tema+' · '+x.min+' min')),R=LOC.revisoesFeitas,PF=LOC.plano||[];
   const t='Anotações do painel (Receita):\n'+(L.join('\n')||'(nenhuma)')+(R.length?'\nRevisões marcadas: '+R.join(', '):'')+(PF.length?'\nPlano feito: '+PF.join('; '):'');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('msg').textContent='Copiado. Cole no chat comigo.').catch(()=>{$('msg').textContent='Copie manualmente: '+t});
 };
+
+// ---- progresso na nuvem (Firebase do projeto de estudos; as regras só deixam a conta dona ler e gravar) ----
+const FB={apiKey:'AIzaSyD3t1TyD-VWDVId7ZhWR609u8zBIIoZfe4',authDomain:'anpd-estudo.firebaseapp.com',projectId:'anpd-estudo',appId:'1:907040684491:web:856bfb30187ea220299e4e'};
+let NV=null,NU={quem:null,estado:'carregando',hora:''},nvTimer=null,nvIndo=false,nvDeNovo=false;
+// cada marcação leva a hora: entre dois aparelhos, vale a mais recente (inclusive desmarcar)
+function marcas(){LOC.marcas=LOC.marcas||{};(LOC.plano||[]).forEach(id=>{if(!LOC.marcas[id])LOC.marcas[id]=[1,1]});return LOC.marcas}
+function anotar(antes,depois){const m=marcas(),t=Date.now();new Set([...antes,...depois]).forEach(id=>{if(antes.has(id)!==depois.has(id))m[id]=[depois.has(id)?1:0,t]})}
+const LISTAS={sessoes:'sessoes',treinos:'discTreinos',revisoes:'revisoesFeitas'};
+const registrosLocais=()=>Object.entries(LISTAS).flatMap(([t,k])=>(LOC[k]||[]).map(x=>t+'|'+JSON.stringify(x)));
+function juntar(a,b){const m={...(a.marcas||{})};Object.entries(b.marcas||{}).forEach(([id,v])=>{if(!m[id]||v[1]>m[id][1])m[id]=v});return{marcas:m,registros:[...new Set([...(a.registros||[]),...(b.registros||[])])]}}
+function aplicar(d){
+  const j=juntar(d,{marcas:marcas(),registros:registrosLocais()});
+  LOC.marcas=j.marcas;LOC.plano=Object.keys(j.marcas).filter(id=>j.marcas[id][0]);
+  Object.entries(LISTAS).forEach(([t,k])=>{LOC[k]=j.registros.filter(r=>r.startsWith(t+'|')).map(r=>JSON.parse(r.slice(t.length+1)))});
+  localStorage.setItem(KL,JSON.stringify(LOC));
+}
+async function ligarNuvem(){
+  const b='https://www.gstatic.com/firebasejs/12.19.0/';
+  const [a,au,fs]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(b+'firebase-'+n+'.js')));
+  const app=a.initializeApp(FB);
+  return{au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
+}
+async function sincronizar(){
+  if(!NV||!NU.quem)return;
+  if(nvIndo){nvDeNovo=true;return}
+  nvIndo=true;
+  try{
+    const ref=NV.fs.doc(NV.db,'estudo','receita');
+    const d=await NV.fs.runTransaction(NV.db,async t=>{
+      const s=await t.get(ref),j=juntar(s.exists()?s.data():{},{marcas:marcas(),registros:registrosLocais()});
+      t.set(ref,{...j,em:Date.now()});return j;
+    });
+    const antes=localStorage.getItem(KL);aplicar(d);
+    NU.estado='ok';NU.hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if(localStorage.getItem(KL)!==antes&&D&&P)render();
+  }catch(e){NU.estado=/permission/i.test(e.code||e.message)?'negado':'erro'}
+  nvIndo=false;mostrarNuvem();
+  if(nvDeNovo){nvDeNovo=false;sincronizar()}
+}
+function agendarNuvem(){clearTimeout(nvTimer);nvTimer=setTimeout(sincronizar,800)}
+function mostrarNuvem(){
+  const el=document.getElementById('nuvem');if(!el)return;
+  const entrar='<button type="button" id="nvEntrar">Entrar com Google</button>';
+  const txt={carregando:'☁️ Conectando…',fora:'⚠️ O progresso está só neste aparelho. '+entrar,
+    ok:'☁️ Salvo na nuvem · '+NU.hora,enviando:'☁️ Salvando…',
+    erro:'⚠️ Não consegui enviar agora. Está guardado aqui e vai depois.',
+    negado:'⚠️ Essa conta não é a dona do painel. '+entrar}[NU.estado];
+  el.innerHTML=txt;el.className='nuvem '+NU.estado;
+  const b=document.getElementById('nvEntrar');
+  if(b)b.onclick=async()=>{
+    if(!NV)return;
+    const p=new NV.au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    try{await NV.au.signInWithPopup(NV.auth,p)}catch(e){NU.estado='fora';mostrarNuvem()}
+  };
+}
+function iniciarNuvem(){
+  mostrarNuvem();
+  ligarNuvem().then(n=>{NV=n;n.au.onAuthStateChanged(n.auth,u=>{NU.quem=u;NU.estado=u?'enviando':'fora';mostrarNuvem();if(u)sincronizar()})})
+    .catch(()=>{NU.estado='erro';mostrarNuvem()});
+  addEventListener('online',sincronizar);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
+}
+iniciarNuvem();
 </script>
 </body>
 </html>

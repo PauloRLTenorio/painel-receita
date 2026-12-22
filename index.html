@@ -81,6 +81,8 @@ button.b.s{background:#e8ecf5;color:var(--navy)}
 footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:var(--mut)}
 .resumo{margin:0 0 8px}.it.ok div{opacity:.5;text-decoration:line-through}#plano .it input{width:22px;height:22px}h3{font-size:14px;margin:14px 0 4px}
 .nav{display:flex;align-items:center;gap:8px}.nav h2{flex:1;text-align:center;margin:0}.nav button{width:44px;height:38px;font-size:24px;border:1px solid #cfd6e6;border-radius:10px;background:#fff;color:#2563eb;cursor:pointer}.nav button:disabled{opacity:.3}
+.tops label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px;cursor:pointer}
+.tops input{width:20px;height:20px;flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -213,11 +215,17 @@ let P=null,VER=null;
 const feitoPlano=()=>new Set([...(D.planoFeito||[]),...(LOC.plano||[])]);
 const nomeDisc=i=>i.disc==='rev'?'Revisão':nome(i.disc);
 let DET={};
-fetch('detalhe.json?'+Date.now()).then(r=>r.json()).then(j=>{DET=j;document.querySelectorAll('[data-det]').forEach(e=>e.outerHTML=det(e.dataset.det))}).catch(()=>{});
-const det=id=>{const x=DET[id];return x?'<small><b>'+x.r+'</b></small><small>'+x.t.join('<br>')+'</small>':'<span data-det="'+id+'"></span>'};
+fetch('detalhe.json?'+Date.now()).then(r=>r.json()).then(j=>{DET=j;if(D&&P)render()}).catch(()=>{});
+// caixinha por tópico: capítulo marcado conta todos os tópicos como lidos
+function det(id,F,marca){
+  const x=DET[id];if(!x)return '';
+  const feito=k=>F.has(id)||F.has(id+'#'+k),n=x.t.filter((_,k)=>feito(k)).length;
+  if(!marca)return '<small><b>'+x.r+'</b></small><small>'+x.t.join('<br>')+'</small>';
+  return '<small><b>'+x.r+'</b></small><small>'+n+' de '+x.t.length+' tópicos lidos</small><div class="tops">'+x.t.map((t,k)=>'<label><input type="checkbox" data-p="'+id+'#'+k+'"'+(feito(k)?' checked':'')+'> '+t+'</label>').join('')+'</div>';
+}
 function linha(i,data,F,marca){
   const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
-  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+'≈ '+hm(i.min*1.5)+' com questões</small>'+det(i.id)+'</div></div>';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+'≈ '+hm(i.min*1.5)+' com questões</small>'+det(i.id,F,marca)+'</div></div>';
 }
 const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
 const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);
@@ -240,7 +248,15 @@ function desenhaPlano(){
   $('bonus').innerHTML=Object.entries(g).map(([k,v])=>'<h3>'+nome(k)+'</h3><p class="nota">'+v.map(b=>b.cap+' ('+hm(b.min)+')').join(' · ')+'</p>').join('');
   document.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{
     LOC.plano=LOC.plano||[];
-    if(c.checked)LOC.plano.push(c.dataset.p);else LOC.plano=LOC.plano.filter(x=>x!==c.dataset.p);
+    const p=c.dataset.p,[cap,k]=p.split('#'),tops=DET[cap]?DET[cap].t.map((_,n)=>cap+'#'+n):[];
+    let S=new Set(LOC.plano);
+    if(k===undefined){[p,...tops].forEach(x=>c.checked?S.add(x):S.delete(x))}
+    else{
+      if(S.has(cap))tops.forEach(x=>S.add(x));
+      c.checked?S.add(p):S.delete(p);
+      tops.every(x=>S.has(x))?S.add(cap):S.delete(cap);
+    }
+    LOC.plano=[...S];
     save();render();
   });
 }

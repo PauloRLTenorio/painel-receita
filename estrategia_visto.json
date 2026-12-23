@@ -1,9 +1,9 @@
 {
- "conferido_em": "2026-12-22",
+ "conferido_em": "2026-12-23",
  "contagens": {
-  "cursos_disciplinas_pos": 17,
+  "cursos_disciplinas_pos": 22,
   "passo_pos": 11,
-  "bizu_pos": 13,
+  "bizu_pos": 15,
   "trilhas_pos": 2
  },
  "sem_passo": [
@@ -387,5 +387,10 @@
    "Operações diversas",
    "Apresentação e divulgação (CPC 51)"
   ]
- }
+ },
+ "a_analisar": [
+  "Legislação Tributária sobre o Consumo (LTC) - Reforma Tributária (Eduardo da Rocha)",
+  "Reforma Tributária (EC 132/2023 e LC 214/2025)"
+ ],
+ "trilha": "Trilha Estratégica: 00 liberada; 01 em 28/12, depois semanal até 12 em 15/03. Tem revisão com questões, revisão cumulativa e revisão final (Bizu). ~25h/semana."
 }

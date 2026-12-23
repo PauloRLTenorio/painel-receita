@@ -1,0 +1,69 @@
+{
+ "2026-12-22": {
+  "itens": [
+   {
+    "disc": "aduaneira",
+    "cap": "Jurisdição Aduaneira e controle de veículos",
+    "min": 71,
+    "p": 1,
+    "fim": true,
+    "id": "la|Jurisdição Aduaneira e controle de veículos|1"
+   },
+   {
+    "disc": "legtrib",
+    "cap": "IPI – Parte 1",
+    "min": 48,
+    "p": 1,
+    "fim": true,
+    "id": "lt|IPI – Parte 1|1"
+   },
+   {
+    "disc": "dt",
+    "cap": "Conceito de Tributo",
+    "min": 20,
+    "p": 1,
+    "fim": false,
+    "id": "dt|Conceito de Tributo|1"
+   }
+  ],
+  "q": {
+   "disc": "port",
+   "nome": "Português",
+   "tema": "Inferências e relações lógicas",
+   "id": "q|2026-12-22"
+  },
+  "leit": 139,
+  "ques": 70
+ },
+ "2026-12-23": {
+  "itens": [
+   {
+    "disc": "legtrib",
+    "cap": "IPI – Parte 2",
+    "min": 28,
+    "p": 1,
+    "fim": true,
+    "id": "lt|IPI – Parte 2|1"
+   },
+   {
+    "disc": "aduaneira",
+    "cap": "Tributação sobre o comércio exterior",
+    "min": 75,
+    "p": 1,
+    "fim": false,
+    "id": "la|Tributação sobre o comércio exterior|1"
+   },
+   {
+    "disc": "dt",
+    "cap": "Conceito de Tributo",
+    "min": 71,
+    "p": 2,
+    "fim": false,
+    "id": "dt|Conceito de Tributo|2"
+   }
+  ],
+  "q": null,
+  "leit": 174,
+  "ques": 87
+ }
+}

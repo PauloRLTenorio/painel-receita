@@ -227,7 +227,7 @@ function det(id,F,marca){
 }
 function linha(i,data,F,marca){
   const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
-  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b><br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+'≈ '+hm(i.min*1.5)+' com questões</small>'+det(i.id,F,marca)+'</div></div>';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b>'+(i.rev?' <span class="tag t-rev">revisão '+(i.rev==='curta'?'':'cumulativa')+'</span>':'')+'<br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+(i.rev?'≈ '+hm(i.min)+' · '+(i.rev==='curta'?'releia os grifos, o botão Resumo do LDI e refaça as questões erradas':'resolva sem consulta'):'≈ '+hm(i.min*1.5)+' com questões')+'</small>'+det(i.id,F,marca)+'</div></div>';
 }
 const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
 const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);

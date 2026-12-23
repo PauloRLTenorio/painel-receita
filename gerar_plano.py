@@ -22,10 +22,10 @@ def corta(disc, i, usados): bonus.extend({'disc':disc,'cap':n,'min':m} for n,m i
 NOME={0:('lt','legtrib',1.12),1:('la','aduaneira',1.12),2:('dt','dt',1.05),3:('prev','dt',1.0),4:('cont','contab',1.0),
  5:('flu','fluencia',.95),6:('port','port',.95),7:('rlm','rlm',.95),8:('est','rlm',.95),9:('const','const',.95),10:('adm','adm',.95),
  11:('adg','admgeral',.95),12:('adp','admgeral',.95),13:('fin','admgeral',.95),14:('fin2','admgeral',.95),15:('ing','ingles',.95)}
-# o primeiro dia já foi entregue a ele: fica como está
-DIA1=json.load(open('dia1.json'))
+# dias já entregues a ele: ficam como estão
+FIXOS=json.load(open('congelado.json'))
 JA={}
-for i in DIA1['itens']:
+for i in [i for v in FIXOS.values() for i in v['itens']]:
     k,cap,_=i['id'].split('|'); JA[(k,cap)]=JA.get((k,cap),0)+i['min']
 for n,(k,disc,r) in NOME.items():
     itens=[(nm,m-JA.get((k,nm),0)) for nm,m in caps(n,C[n]['sel'])]
@@ -36,19 +36,20 @@ stream('disc','discursiva', caps(16), 1.0)
 LIBERA = {'Segurança da informação':dt.date(2026,12,31),'Política de IA':dt.date(2027,1,20)}
 def liberado(nome, d): return all(d>=v for k,v in LIBERA.items() if nome.startswith(k))
 
-dias=[]; d=INI+dt.timedelta(1)
+dias=[]; d=dt.date.fromisoformat(max(FIXOS))+dt.timedelta(1)
 while d<=FIM:
     if d.weekday()!=5: dias.append(d)
     d+=dt.timedelta(1)
-peso = {4:0.7, 6:1.3}   # sexta mais curta, domingo mais longo
+peso = {4:0.7, 6:1.0}   # sexta mais curta; domingo igual, porque ganha a revisão cumulativa
 estudo, revisao = dias[:-RESERVA], dias[-RESERVA:]
 pesos=[peso.get(x.weekday(),1.0) for x in estudo]
 
 fila = {k:[[n,m,m] for n,m in s['itens']] for k,s in S.items()}   # nome, resto, total
 tot = {k:sum(m for _,m in s['itens']) for k,s in S.items()}
 feito = {k:0 for k in S}; parte={}
-resto_total = sum(tot.values()); plano={INI.isoformat():DIA1}
-for i in DIA1['itens']: parte[(i['id'].split('|')[0],i['cap'])]=i['p']
+resto_total = sum(tot.values()); plano=json.loads(json.dumps(FIXOS))
+for v in FIXOS.values():
+    for i in v['itens']: parte[(i['id'].split('|')[0],i['cap'])]=i['p']
 for n,d in enumerate(estudo):
     cap = resto_total*pesos[n]/sum(pesos[n:])
     itens=[]; usado=0
@@ -76,6 +77,27 @@ for n,d in enumerate(estudo):
     for i in itens:
         i['id']=f"{i['k']}|{i['cap']}|{i['p']}"; del i['k']
     plano[d.isoformat()]={'itens':itens,'q':None,'leit':round(usado),'ques':round(usado*(FATOR-1))}
+# revisões no jeito da Trilha: curta, 3 dias depois de fechar o capítulo (só peso 2) e cumulativa aos domingos
+PESO2={'legtrib','aduaneira','dt','contab'}
+TOTAL={(k,n):m for k,s in S.items() for n,m in s['itens']}
+for (k,n),m in JA.items(): TOTAL[(k,n)]=TOTAL.get((k,n),0)+m
+chave_estudo=[d.isoformat() for d in estudo]
+def poe(dia,item):
+    plano[dia]['itens'].append(item); plano[dia]['leit']+=item['min']
+for dia in sorted(plano):
+    for i in [x for x in plano[dia]['itens'] if x.get('fim') and not x.get('rev') and x['disc'] in PESO2]:
+        k=i['id'].split('|')[0]
+        alvo=(dt.date.fromisoformat(dia)+dt.timedelta(3)).isoformat()
+        quando=next((x for x in chave_estudo if x>=alvo),None)
+        if not quando: continue
+        m=max(10,round(TOTAL.get((k,i['cap']),i['min'])*0.2/5)*5)
+        poe(quando,{'disc':i['disc'],'cap':i['cap'],'min':m,'p':1,'fim':True,'rev':'curta','id':f"rv|{k}|{i['cap']}"})
+roda=['legtrib','aduaneira','dt','contab']; n=0
+for d in estudo:
+    if d.weekday()==6:
+        disc=roda[n%4]
+        if not any(x['disc']==disc and x.get('fim') and d.isoformat()>k for k,v in plano.items() for x in v['itens']): disc=roda[(n+1)%2]
+        poe(d.isoformat(),{'disc':disc,'cap':'Questões dos capítulos já estudados','min':45,'p':1,'fim':True,'rev':'cumulativa','id':f'rc|{d}'}); n+=1
 rv=['Legislação Tributária','Legislação Aduaneira','Direito Tributário','Previdenciário + 1 treino de discursiva','Contabilidade','Simulado completo']
 for d,t in zip(revisao,rv):
     plano[d.isoformat()]={'itens':[{'disc':'rev','cap':'Revisão final: '+t,'min':120,'p':1,'fim':True,'id':f'rev|{d}'}],'q':None,'leit':120,'ques':60}
@@ -83,7 +105,9 @@ sobra=[c[0] for k in fila for c in fila[k] if c[1]>0]
 assert not sobra, sobra
 json.dump({'fator':FATOR,'dias':plano,'bonus':bonus},open('plano.json','w'),ensure_ascii=False,separators=(',',':'))
 tm=sum(tot.values())
-print(len(dias)+1,'dias;',len(estudo),'de conteúdo; mínimo',round(tm/60),'h leitura; bônus',round(sum(b['min'] for b in bonus)/60),'h;',round(tm*FATOR/60/sum(pesos),2),'h por dia normal')
+print(len(dias)+1,'dias;',len(estudo),'de conteúdo; mínimo',round(tm/60),'h leitura; bônus',round(sum(b['min'] for b in bonus)/60),'h;',round(tm*FATOR/60/sum(pesos),2),'h por dia normal (sem revisões)')
+rs=[i for v in plano.values() for i in v['itens'] if i.get('rev')]
+print(len(rs),'revisões',round(sum(i['min'] for i in rs)/60,1),'h; dia médio total',round(sum(plano[d.isoformat()]['leit']+plano[d.isoformat()]['ques'] for d in estudo)/sum(pesos)/60,2))
 for d in list(plano)[:6]:
     v=plano[d]; print(d, v['leit']+v['ques'], [(i['disc'],i['cap'][:28],i['min']) for i in v['itens']])
 c={}

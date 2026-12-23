@@ -84,6 +84,10 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 .tops label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px;cursor:pointer}
 .tops input{width:20px;height:20px;flex:none;margin:0}
 .nuvem{font-size:13px;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#eef2ff;color:#1f2a55}.nuvem.fora,.nuvem.negado,.nuvem.erro{background:#fff4d6;color:#6b4e00}.nuvem.ok{background:#e7f6ec;color:#14532d}.nuvem button{margin-left:6px;padding:6px 12px;border-radius:8px;border:0;background:#2f55d4;color:#fff;font:inherit;cursor:pointer}
+.rec{display:block;margin:4px 0 6px auto;border:0;background:#e8ecf5;color:#14213d;border-radius:8px;padding:5px 12px;font-size:12.5px;cursor:pointer}
+.card.fechado>*:not(h2):not(.nav):not(.rec){display:none}
+.card.fechado .rec{margin-bottom:0}
+a.vg{display:flex;justify-content:space-between;text-decoration:none;color:var(--tx);font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
@@ -97,7 +101,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 <main class="wrap">
 
 <section class="card">
-  <div class="nav"><button type="button" id="ant" aria-label="Dia anterior">‹</button><h2 id="tit">Estudar hoje</h2><button type="button" id="seg" aria-label="Próximo dia">›</button></div><small id="dataHoje" hidden></small>
+  <div class="nav" id="navHoje"><button type="button" id="ant" aria-label="Dia anterior">‹</button><h2 id="tit">Estudar hoje</h2><button type="button" id="seg" aria-label="Próximo dia">›</button></div><small id="dataHoje" hidden></small>
   <div id="nuvem" class="nuvem"></div>
   <div id="plano"></div>
   <div class="lista" id="paraHoje"></div>
@@ -108,7 +112,8 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
   <div class="lista" id="atr"></div>
 </section>
 
-<details class="card" id="geralBox"><summary>Visão geral do plano</summary><div id="geral"></div></details>
+<a class="card vg" href="../meus-estudos/concursos-2027/visao-receita.html">📊 Visão geral do plano <span>›</span></a>
+<a class="card vg" href="../estudo-receita-estrategia/">☑️ Escolher capítulos (★★★, ★★, ★) <span>›</span></a>
 <details class="card"><summary>Próximos 7 dias de estudo</summary><div id="prox"></div></details>
 <details class="card"><summary>Bônus (férias e dias bons)</summary><p class="nota">Fora do mínimo. Só entra se o plano estiver em dia.</p><div id="bonus"></div></details>
 
@@ -165,6 +170,8 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
 </main>
 <footer id="rod"></footer>
 
+<script src="gerar.js?v=1"></script>
+<script src="estado.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -192,7 +199,9 @@ function demo(d){ // dados fictícios só para ver o layout: ?demo=1
   d.sessoes=s;d.discursiva.treinos=[{data:add(h,-3),tema:'Imunidade tributária',min:60,nota:null},{data:add(h,-9),tema:'Decadência',min:60,nota:null}];
 }
 
-Promise.all(['dados.json','plano.json'].map(f=>fetch(f+'?t='+Date.now()).then(r=>r.json()))).then(([j,p])=>{D=j;P=p;if(new URLSearchParams(location.search).get('demo'))demo(D);init()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Não consegui carregar os dados.</p>')});
+let CURSOS=null,PADRAO=null;
+function montarPlano(){const e=Estado.ler();P=Estado.planoDe(CURSOS,PADRAO,e);return Estado.congelar(e,P)}
+Promise.all(['dados.json','plano.json','cursos.json'].map(f=>fetch(f+'?t='+Date.now()).then(r=>r.json()))).then(([j,p,c])=>{D=j;PADRAO=p;CURSOS=c;montarPlano();if(new URLSearchParams(location.search).get('demo'))demo(D);init()}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p style="padding:20px">Não consegui carregar os dados.</p>')});
 
 function todasSessoes(){return [...D.sessoes,...LOC.sessoes.map(x=>({...x,local:1}))]}
 function todosTreinos(){return [...D.discursiva.treinos,...LOC.discTreinos]}
@@ -265,20 +274,7 @@ function desenhaPlano(){
   });
 }
 
-// visão geral: soma o plano inteiro por matéria (questões = metade do tempo de leitura)
-function visaoGeral(){
-  const s={},z=()=>({l:0,q:0,r:0});
-  Object.values(P.dias).forEach(d=>d.itens.forEach(i=>{const x=s[i.disc]=s[i.disc]||z();if(i.rev)x.r+=i.min;else{x.l+=i.min;x.q+=i.min*(P.fator-1)}}));
-  const t=z(),h=m=>m?Math.round(m/60)+'h':'–';
-  const lin=(nm,sub,x)=>'<tr><td>'+nm+(sub?'<br><small>'+sub+'</small>':'')+'</td><td class="n">'+h(x.l)+'</td><td class="n">'+h(x.q)+'</td><td class="n">'+h(x.r)+'</td><td class="n"><b>'+h(x.l+x.q+x.r)+'</b></td></tr>';
-  let H='';
-  D.disciplinas.forEach(d=>{const x=s[d.id];if(!x)return;t.l+=x.l;t.q+=x.q;t.r+=x.r;H+=lin(d.nome,d.pts+' pts · '+d.curso,x)});
-  if(s.rev){t.l+=s.rev.l;t.q+=s.rev.q;H+=lin('Revisão final e simulado','últimos 6 dias',{l:0,q:s.rev.q,r:s.rev.l})}
-  if(s.rev){t.l-=s.rev.l;t.r+=s.rev.l}
-  $('geral').innerHTML='<table><tr><th>Matéria e curso</th><th class="n">Leitura</th><th class="n">Questões</th><th class="n">Revisão</th><th class="n">Total</th></tr>'+H+lin('<b>Total</b>','',t)+'</table><p class="nota">Plano inteiro, de 22/12 a 19/03. Horas aproximadas. Vídeo não entra na conta.</p>';
-}
 function render(){
-  visaoGeral();
   const C=D.config,S=todasSessoes();
   const min=a=>a.reduce((s,x)=>s+(x.min||0),0);
   const hojeMin=min(S.filter(x=>x.data===HOJE));
@@ -382,6 +378,7 @@ async function sincronizar(){
       t.set(ref,{...j,em:Date.now()});return j;
     });
     const antes=localStorage.getItem(KL);aplicar(d);
+    if(CURSOS){const veio=await Estado.sincronizar(NV),a=Estado.ler(),m=a&&a.em;if(montarPlano())await Estado.sincronizar(NV);if(veio&&D){VER=null;render()}}
     NU.estado='ok';NU.hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     if(localStorage.getItem(KL)!==antes&&D&&P)render();
   }catch(e){NU.estado=/permission/i.test(e.code||e.message)?'negado':'erro'}
@@ -413,6 +410,15 @@ function iniciarNuvem(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
 }
 iniciarNuvem();
+// recolher e abrir "Estudar hoje" e "Ficou para trás" (lembra como você deixou)
+function recolhivel(card,chave,cabeca){
+  const b=document.createElement('button');b.type='button';b.className='rec';cabeca.after(b);
+  const pinta=f=>{card.classList.toggle('fechado',f);b.textContent=f?'▾ mostrar':'▴ recolher'};
+  pinta(localStorage.getItem(chave)==='1');
+  b.onclick=()=>{const f=!card.classList.contains('fechado');localStorage.setItem(chave,f?'1':'0');pinta(f)};
+}
+recolhivel($('navHoje').parentNode,'receita_rec_hoje',$('navHoje'));
+recolhivel($('atrBox'),'receita_rec_atr',$('atrBox').querySelector('h2'));
 </script>
 </body>
 </html>

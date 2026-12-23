@@ -40,7 +40,7 @@ dias=[]; d=dt.date.fromisoformat(max(FIXOS))+dt.timedelta(1)
 while d<=FIM:
     if d.weekday()!=5: dias.append(d)
     d+=dt.timedelta(1)
-peso = {4:0.7, 6:1.0}   # sexta mais curta; domingo igual, porque ganha a revisão cumulativa
+peso = {4:0.7, 6:1.3}   # sexta mais curta, domingo mais longo
 estudo, revisao = dias[:-RESERVA], dias[-RESERVA:]
 pesos=[peso.get(x.weekday(),1.0) for x in estudo]
 
@@ -77,7 +77,7 @@ for n,d in enumerate(estudo):
     for i in itens:
         i['id']=f"{i['k']}|{i['cap']}|{i['p']}"; del i['k']
     plano[d.isoformat()]={'itens':itens,'q':None,'leit':round(usado),'ques':round(usado*(FATOR-1))}
-# revisões no jeito da Trilha: curta, 3 dias depois de fechar o capítulo (só peso 2) e cumulativa aos domingos
+# uma revisão só, 3 semanas depois de fechar o capítulo (só peso 2); o resto fica para a revisão final
 PESO2={'legtrib','aduaneira','dt','contab'}
 TOTAL={(k,n):m for k,s in S.items() for n,m in s['itens']}
 for (k,n),m in JA.items(): TOTAL[(k,n)]=TOTAL.get((k,n),0)+m
@@ -87,17 +87,11 @@ def poe(dia,item):
 for dia in sorted(plano):
     for i in [x for x in plano[dia]['itens'] if x.get('fim') and not x.get('rev') and x['disc'] in PESO2]:
         k=i['id'].split('|')[0]
-        alvo=(dt.date.fromisoformat(dia)+dt.timedelta(3)).isoformat()
+        alvo=(dt.date.fromisoformat(dia)+dt.timedelta(21)).isoformat()
         quando=next((x for x in chave_estudo if x>=alvo),None)
         if not quando: continue
         m=max(10,round(TOTAL.get((k,i['cap']),i['min'])*0.2/5)*5)
         poe(quando,{'disc':i['disc'],'cap':i['cap'],'min':m,'p':1,'fim':True,'rev':'curta','id':f"rv|{k}|{i['cap']}"})
-roda=['legtrib','aduaneira','dt','contab']; n=0
-for d in estudo:
-    if d.weekday()==6:
-        disc=roda[n%4]
-        if not any(x['disc']==disc and x.get('fim') and d.isoformat()>k for k,v in plano.items() for x in v['itens']): disc=roda[(n+1)%2]
-        poe(d.isoformat(),{'disc':disc,'cap':'Questões dos capítulos já estudados','min':45,'p':1,'fim':True,'rev':'cumulativa','id':f'rc|{d}'}); n+=1
 rv=['Legislação Tributária','Legislação Aduaneira','Direito Tributário','Previdenciário + 1 treino de discursiva','Contabilidade','Simulado completo']
 for d,t in zip(revisao,rv):
     plano[d.isoformat()]={'itens':[{'disc':'rev','cap':'Revisão final: '+t,'min':120,'p':1,'fim':True,'id':f'rev|{d}'}],'q':None,'leit':120,'ques':60}

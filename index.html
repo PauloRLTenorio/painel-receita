@@ -108,6 +108,7 @@ footer{max-width:900px;margin:0 auto;padding:4px 16px 20px;font-size:12px;color:
   <div class="lista" id="atr"></div>
 </section>
 
+<details class="card" id="geralBox"><summary>Visão geral do plano</summary><div id="geral"></div></details>
 <details class="card"><summary>Próximos 7 dias de estudo</summary><div id="prox"></div></details>
 <details class="card"><summary>Bônus (férias e dias bons)</summary><p class="nota">Fora do mínimo. Só entra se o plano estiver em dia.</p><div id="bonus"></div></details>
 
@@ -264,7 +265,20 @@ function desenhaPlano(){
   });
 }
 
+// visão geral: soma o plano inteiro por matéria (questões = metade do tempo de leitura)
+function visaoGeral(){
+  const s={},z=()=>({l:0,q:0,r:0});
+  Object.values(P.dias).forEach(d=>d.itens.forEach(i=>{const x=s[i.disc]=s[i.disc]||z();if(i.rev)x.r+=i.min;else{x.l+=i.min;x.q+=i.min*(P.fator-1)}}));
+  const t=z(),h=m=>m?Math.round(m/60)+'h':'–';
+  const lin=(nm,sub,x)=>'<tr><td>'+nm+(sub?'<br><small>'+sub+'</small>':'')+'</td><td class="n">'+h(x.l)+'</td><td class="n">'+h(x.q)+'</td><td class="n">'+h(x.r)+'</td><td class="n"><b>'+h(x.l+x.q+x.r)+'</b></td></tr>';
+  let H='';
+  D.disciplinas.forEach(d=>{const x=s[d.id];if(!x)return;t.l+=x.l;t.q+=x.q;t.r+=x.r;H+=lin(d.nome,d.pts+' pts · '+d.curso,x)});
+  if(s.rev){t.l+=s.rev.l;t.q+=s.rev.q;H+=lin('Revisão final e simulado','últimos 6 dias',{l:0,q:s.rev.q,r:s.rev.l})}
+  if(s.rev){t.l-=s.rev.l;t.r+=s.rev.l}
+  $('geral').innerHTML='<table><tr><th>Matéria e curso</th><th class="n">Leitura</th><th class="n">Questões</th><th class="n">Revisão</th><th class="n">Total</th></tr>'+H+lin('<b>Total</b>','',t)+'</table><p class="nota">Plano inteiro, de 22/12 a 19/03. Horas aproximadas. Vídeo não entra na conta.</p>';
+}
 function render(){
+  visaoGeral();
   const C=D.config,S=todasSessoes();
   const min=a=>a.reduce((s,x)=>s+(x.min||0),0);
   const hojeMin=min(S.filter(x=>x.data===HOJE));

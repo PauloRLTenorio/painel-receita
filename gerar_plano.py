@@ -40,7 +40,7 @@ dias=[]; d=dt.date.fromisoformat(max(FIXOS))+dt.timedelta(1)
 while d<=FIM:
     if d.weekday()!=5: dias.append(d)
     d+=dt.timedelta(1)
-peso = {4:0.7, 6:1.3}   # sexta mais curta, domingo mais longo
+peso = {4:0.7, 6:1.7}   # sexta mais curta; domingo ele tem o dia todo
 estudo, revisao = dias[:-RESERVA], dias[-RESERVA:]
 pesos=[peso.get(x.weekday(),1.0) for x in estudo]
 

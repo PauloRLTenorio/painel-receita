@@ -7,7 +7,7 @@ const gravar=e=>localStorage.setItem(CHAVE,JSON.stringify(e));
 // aplica a seleção sobre os cursos; capítulo novo (que você ainda não viu) segue a sugestão
 function cursosCom(C,e){
   if(!e)return C;
-  return C.map(c=>{const s=e.sel[c.n];if(!s)return c;const vistos=e.conhecidos[c.n]||[];
+  return C.map(c=>{const s=e.sel[c.n];if(!s||(e.versao||0)<(c.versao||0))return c;   // marcação nova feita por pedido seu vale sobre a antigaconst vistos=e.conhecidos[c.n]||[];
     return{...c,sel:c.ch.map((x,j)=>(s.includes(x[0])||(!vistos.includes(x[0])&&c.sel.includes(j)))?j:-1).filter(j=>j>=0)}});
 }
 const planoDe=(C,padrao,e)=>e?g.gerarPlano(cursosCom(C,e),e.fixos):padrao;
@@ -16,7 +16,7 @@ const ate=(P,d)=>Object.fromEntries(Object.entries(P.dias).filter(([k])=>k<=d));
 function novo(C,padrao,anterior,marcados){
   const P=planoDe(C,padrao,anterior),sel={},conhecidos={};
   C.forEach((c,i)=>{sel[c.n]=(marcados[i]||[]).map(j=>c.ch[j][0]);conhecidos[c.n]=c.ch.map(x=>x[0])});
-  return{sel,conhecidos,fixos:ate(P,hoje()),em:Date.now()};
+  return{sel,conhecidos,fixos:ate(P,hoje()),versao:Math.max(...C.map(c=>c.versao||0)),em:Date.now()};
 }
 // dias que já passaram ficam congelados, mesmo que os cursos mudem depois
 function congelar(e,P){

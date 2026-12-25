@@ -172,6 +172,7 @@ a.vg{display:flex;justify-content:space-between;text-decoration:none;color:var(-
 
 <script src="gerar.js?v=1"></script>
 <script src="estado.js?v=3"></script>
+<script src="nuvem.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -347,7 +348,6 @@ $('bCopia').onclick=()=>{
 };
 
 // ---- progresso na nuvem (Firebase do projeto de estudos; as regras só deixam a conta dona ler e gravar) ----
-const FB={apiKey:'AIzaSyD3t1TyD-VWDVId7ZhWR609u8zBIIoZfe4',authDomain:'anpd-estudo.firebaseapp.com',projectId:'anpd-estudo',appId:'1:907040684491:web:856bfb30187ea220299e4e'};
 let NV=null,NU={quem:null,estado:'carregando',hora:''},nvTimer=null,nvIndo=false,nvDeNovo=false;
 // cada marcação leva a hora: entre dois aparelhos, vale a mais recente (inclusive desmarcar)
 function marcas(){LOC.marcas=LOC.marcas||{};(LOC.plano||[]).forEach(id=>{if(!LOC.marcas[id])LOC.marcas[id]=[1,1]});return LOC.marcas}
@@ -361,12 +361,7 @@ function aplicar(d){
   Object.entries(LISTAS).forEach(([t,k])=>{LOC[k]=j.registros.filter(r=>r.startsWith(t+'|')).map(r=>JSON.parse(r.slice(t.length+1)))});
   localStorage.setItem(KL,JSON.stringify(LOC));
 }
-async function ligarNuvem(){
-  const b='https://www.gstatic.com/firebasejs/12.19.0/';
-  const [a,au,fs]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(b+'firebase-'+n+'.js')));
-  const app=a.initializeApp(FB);
-  return{au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
-}
+const ligarNuvem=()=>ligarFirebase();
 async function sincronizar(){
   if(!NV||!NU.quem)return;
   if(nvIndo){nvDeNovo=true;return}
@@ -404,7 +399,7 @@ function mostrarNuvem(){
 }
 function iniciarNuvem(){
   mostrarNuvem();
-  ligarNuvem().then(n=>{NV=n;n.au.onAuthStateChanged(n.auth,u=>{NU.quem=u;NU.estado=u?'enviando':'fora';mostrarNuvem();if(u)sincronizar()})})
+  ligarNuvem().then(n=>{NV=n;n.au.onAuthStateChanged(n.auth,async u=>{if(u){try{await n.migrar()}catch(e){}}NU.quem=u;NU.estado=u?'enviando':'fora';mostrarNuvem();if(u)sincronizar()})})
     .catch(()=>{NU.estado='erro';mostrarNuvem()});
   addEventListener('online',sincronizar);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});

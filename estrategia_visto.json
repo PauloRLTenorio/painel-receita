@@ -1,16 +1,13 @@
 {
- "conferido_em": "2026-12-23",
+ "conferido_em": "2026-12-25",
  "contagens": {
-  "cursos_disciplinas_pos": 22,
-  "passo_pos": 11,
+  "cursos_disciplinas_pos": 23,
+  "passo_pos": 14,
   "bizu_pos": 15,
   "trilhas_pos": 2
  },
  "sem_passo": [
-  "Legislação Tributária",
-  "Legislação Aduaneira",
-  "Direito Tributário",
-  "Direito Previdenciário"
+  "Direito Tributário"
  ],
  "bizu_vazio": [
   "Legislação Aduaneira",
@@ -19,10 +16,12 @@
  ],
  "financas_3_2": "só o capítulo 3.2.1 publicado; faltam 3.2.2 e 3.2.3",
  "nao_lido": [
+  "estatísticas dos Passos novos (Leg. Tributária, Aduaneira, Previdenciário)",
   "Passo de Finanças (2)",
   "Passo de Fluência",
   "tarefas das Trilhas",
-  "demais Bizus"
+  "demais Bizus",
+  "Finanças 3.2.x: ver se saiu capítulo novo"
  ],
  "capitulos": {
   "0 Legislação Tributária": [
@@ -288,7 +287,8 @@
    "Gestão do desempenho",
    "Gestão por competências",
    "Gestão de conflitos",
-   "Negociação"
+   "Negociação",
+   "Gestão de riscos"
   ],
   "12 Administração Pública": [
    "Apresentação do Curso",

@@ -172,7 +172,7 @@ a.vg{display:flex;justify-content:space-between;text-decoration:none;color:var(-
 
 <script src="gerar.js?v=1"></script>
 <script src="estado.js?v=3"></script>
-<script src="nuvem.js?v=1"></script>
+<script src="nuvem.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -399,7 +399,7 @@ function mostrarNuvem(){
 }
 function iniciarNuvem(){
   mostrarNuvem();
-  ligarNuvem().then(n=>{NV=n;n.au.onAuthStateChanged(n.auth,async u=>{if(u){try{await n.migrar()}catch(e){}}NU.quem=u;NU.estado=u?'enviando':'fora';mostrarNuvem();if(u)sincronizar()})})
+  ligarNuvem().then(n=>{NV=n;n.au.onAuthStateChanged(n.auth,u=>{NU.quem=u;NU.estado=u?'enviando':'fora';mostrarNuvem();if(u)sincronizar()})})
     .catch(()=>{NU.estado='erro';mostrarNuvem()});
   addEventListener('online',sincronizar);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});

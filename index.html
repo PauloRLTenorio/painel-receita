@@ -40,6 +40,9 @@ main{margin-top:-52px}
 .it:first-child{border-top:0}
 .it input{margin-top:3px;width:18px;height:18px}
 .it small{display:block;color:var(--mut);font-size:12px}
+.it>div{flex:1}.abre{flex:none;width:40px;height:40px;margin-top:-4px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font-size:18px;cursor:pointer}
+.it .res{display:none}.it.fech .res{display:block}.it.fech .corpo{display:none}
+.tl,.tl i{cursor:pointer}.tl::before{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px}.tl i::before{content:'';position:absolute;left:0;right:0;top:-9px;bottom:-9px}
 .it small.guia{color:inherit}.guia b{color:#c98a00}
 .tag{font-size:11px;border-radius:20px;padding:1px 8px;color:#fff;white-space:nowrap}
 .t-rev{background:var(--azul)}.t-sug{background:var(--ouro);color:#412a00}.t-atr{background:var(--bad)}
@@ -218,7 +221,13 @@ function init(){
   $('diasTxt').innerHTML=(dias===1?'dia':'dias')+' de estudo até a prova<br>sem sábados · prova <b>21/03</b>';
   const tot=diff(C.inicio,C.prova),pas=Math.min(Math.max(diff(C.inicio,HOJE),0),tot);
   $('tlb').style.width=(pas/tot*100)+'%';
-  $('semTxt').textContent=dias>0?Math.ceil(diff(HOJE,C.prova)/7)+' semanas':'';
+  const sem=dias>0?Math.ceil(diff(HOJE,C.prova)/7)+' semanas':'';$('semTxt').textContent=sem;
+  // passar o mouse (ou tocar) na barra: quanto já passou e quanto falta
+  let estudo=0;for(let x=C.inicio;x<HOJE&&x<C.prova;x=add(x,1))if(dt(x).getDay()!==6)estudo++;
+  const s=n=>n===1?'':'s',rest=Math.max(diff(HOJE,C.prova),0);
+  const passou='Já passaram '+pas+' dia'+s(pas)+' ('+estudo+' de estudo)',falta='Faltam '+rest+' dias ('+Math.max(dias,0)+' de estudo)';
+  const barra=$('tlb').parentNode;barra.title=falta;$('tlb').title=passou;
+  let volta;barra.onclick=e=>{$('semTxt').textContent=e.target===$('tlb')?passou:falta;clearTimeout(volta);volta=setTimeout(()=>$('semTxt').textContent=sem,4000)};
   render();
   $('fData').value=HOJE;
   $('fDisc').innerHTML=D.disciplinas.map(x=>'<option value="'+x.id+'">'+x.nome+'</option>').join('');
@@ -245,9 +254,18 @@ function guia(i){
   const t=e>=3?'Estudar o capítulo completo + questões':e===2?(i.id.startsWith('dt|')?'Teoria + questões (não há Passo)':'Passo Estratégico + questões'):'Leitura rápida';
   return '<small class="guia"><b>'+'★'.repeat(e)+'</b> '+t+'</small>';
 }
+// recolher cada capítulo: fica guardado neste aparelho
+const RC='receita_recolhidos';
+const recolhidos=()=>{try{return new Set(JSON.parse(localStorage.getItem(RC))||[])}catch(e){return new Set()}};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.abre');if(!b)return;
+  const S=recolhidos(),id=b.dataset.c,f=!S.has(id);f?S.add(id):S.delete(id);localStorage.setItem(RC,JSON.stringify([...S]));
+  document.querySelectorAll('.abre').forEach(x=>{if(x.dataset.c===id){x.closest('.it').classList.toggle('fech',f);x.textContent=f?'▸':'▾';x.setAttribute('aria-expanded',!f)}});
+});
 function linha(i,data,F,marca){
+  const fech=recolhidos().has(i.id),tp=DET[i.id],lidos=tp?tp.t.filter((_,k)=>F.has(i.id)||F.has(i.id+'#'+k)).length:0;
   const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
-  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b>'+(i.rev?' <span class="tag t-rev">revisão '+(i.rev==='curta'?'':'cumulativa')+'</span>':'')+'<br>'+i.cap+parte+guia(i)+'<small>'+(data?data+' · ':'')+(i.rev?'≈ '+hm(i.min)+' · '+(i.rev==='curta'?'releia os grifos, o botão Resumo do LDI e refaça as questões erradas':'resolva sem consulta'):'≈ '+hm(i.min*1.5)+' com questões')+'</small>'+det(i.id,F,marca)+'</div></div>';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+(fech?' fech':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b>'+(i.rev?' <span class="tag t-rev">revisão '+(i.rev==='curta'?'':'cumulativa')+'</span>':'')+'<br>'+i.cap+parte+(tp?'<small class="res">'+lidos+' de '+tp.t.length+' tópicos lidos</small>':'')+'<div class="corpo">'+guia(i)+'<small>'+(data?data+' · ':'')+(i.rev?'≈ '+hm(i.min)+' · '+(i.rev==='curta'?'releia os grifos, o botão Resumo do LDI e refaça as questões erradas':'resolva sem consulta'):'≈ '+hm(i.min*1.5)+' com questões')+'</small>'+det(i.id,F,marca)+'</div></div><button type="button" class="abre" data-c="'+i.id+'" aria-expanded="'+!fech+'" aria-label="Recolher ou abrir '+i.cap+'">'+(fech?'▸':'▾')+'</button></div>';
 }
 const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
 const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);

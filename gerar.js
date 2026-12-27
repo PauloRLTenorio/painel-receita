@@ -1,7 +1,10 @@
 // Gera o plano: o que estudar em cada dia (até 19/03/2027, sem sábado).
 // Usado pelo painel, pela página de capítulos e pela visão geral. No terminal: node gerar.js (grava plano.json).
 (function(g){
-const REFEITO=1798384282192,CORTE='2026-12-25';   // 27/12: voltou para a fila o que não foi estudado
+// Redistribuir o atraso: deixar em congelado.json só o que foi feito, trocar REFEITO (Date.now), CORTE (último dia guardado),
+// DESDE (dia em que recomeça) e Q_PENDENTE (questões ainda por fazer).
+const REFEITO=1798386856592,CORTE='2026-12-22',DESDE='2026-12-27';
+const Q_PENDENTE={disc:'port',nome:'Português',tema:'Inferências e relações lógicas',id:'q|2026-12-22'};
 const FATOR=1.5,RESERVA=6,FIM='2027-03-19';
 const NOME=[['lt','legtrib',1.12],['ltc','ltc',1.12],['la','aduaneira',1.12],['dt','dt',1.05],['prev','dt',1.0],['cont','contab',1.0],['flu','fluencia',.95],['port','port',.95],['rlm','rlm',.95],['est','rlm',.95],['const','const',.95],['adm','adm',.95],['adg','admgeral',.95],['adp','admgeral',.95],['fin','admgeral',.95],['fin2','admgeral',.95],['ing','ingles',.95]];
 const LIBERA={'Segurança da informação':'2026-12-31','Política de IA':'2027-01-20'};
@@ -20,7 +23,7 @@ function gerarPlano(C,fixos){
   });
   S.set('disc',{disc:'discursiva',r:1,itens:caps(17).map(([nm,m])=>[nm,m-(JA.get(ch('disc',nm))||0)]).filter(x=>x[1]>0)});
   const liberado=(nm,d)=>Object.entries(LIBERA).every(([p,v])=>!nm.startsWith(p)||d>=v);
-  const dias=[];for(let d=soma(Object.keys(fixos).sort().pop(),1);d<=FIM;d=soma(d,1))if(wd(d)!==6)dias.push(d);
+  const dias=[],ult=soma(Object.keys(fixos).sort().pop(),1);for(let d=ult>DESDE?ult:DESDE;d<=FIM;d=soma(d,1))if(wd(d)!==6)dias.push(d);
   const peso=d=>wd(d)===5?.7:wd(d)===0?1.7:1;   // sexta mais curta; domingo ele tem o dia todo
   const estudo=dias.slice(0,-RESERVA),revisao=dias.slice(-RESERVA),pesos=estudo.map(peso);
   const fila=new Map(),tot=new Map(),feito=new Map(),parte=new Map();
@@ -49,6 +52,7 @@ function gerarPlano(C,fixos){
     itens.forEach(i=>{i.id=i.k+'|'+i.cap+'|'+i.p;delete i.k});
     plano[d]={itens,q:null,leit:rnd(usado),ques:rnd(usado*(FATOR-1))};
   });
+  if(plano[DESDE]&&!fixos[DESDE])plano[DESDE].q=Q_PENDENTE;
   // uma revisão só, 3 semanas depois de fechar o capítulo (só peso 2); o resto fica para a revisão final
   const TOTAL=new Map(JA);S.forEach((s,k)=>s.itens.forEach(([n,m])=>TOTAL.set(ch(k,n),(TOTAL.get(ch(k,n))||0)+m)));
   const jaRev=new Set(Object.values(fixos).flatMap(v=>v.itens.filter(i=>i.rev).map(i=>i.id)));

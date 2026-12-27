@@ -250,8 +250,11 @@ function desenhaPlano(){
   $('ant').disabled=k<=0;$('seg').disabled=k>=datas.length-1;
   $('ant').onclick=()=>{VER=datas[k-1];desenhaPlano()};$('seg').onclick=()=>{VER=datas[k+1];desenhaPlano()};
   const ids=d.itens.map(i=>i.id).concat(d.q?[d.q.id]:[]),n=ids.filter(x=>F.has(x)).length;
+  // quanto falta: cada item pesa o seu tempo; tópico marcado desconta a fatia dele
+  const fr=i=>F.has(i.id)?1:(DET[i.id]?DET[i.id].t.filter((_,k)=>F.has(i.id+'#'+k)).length/DET[i.id].t.length:0);
+  const falta=d.itens.reduce((s,i)=>s+i.min*(i.rev?1:1.5)*(1-fr(i)),0);
   const h=(!P.dias[HOJE]&&k===datas.findIndex(x=>x>HOJE)?'<p class="nota">Hoje não tem meta. Este é o próximo dia.</p>':'')+
-    '<p class="resumo">Cerca de <b>'+hm(d.leit+d.ques)+'</b> com as questões · '+n+' de '+ids.length+' feitos</p><div class="lista">'+d.itens.map(i=>linha(i,'',F,1)).join('')+linhaQ(d.q,F,1)+'</div><p class="nota">Leia o capítulo no LDI e faça as questões que estão nele. Vídeo é extra.</p>';
+    '<p class="resumo">'+(falta<1?'<b>Meta do dia cumprida ✅</b> · de '+hm(d.leit+d.ques):'Faltam <b>'+hm(falta)+'</b> de '+hm(d.leit+d.ques))+' com as questões · '+n+' de '+ids.length+' feitos</p><div class="lista">'+d.itens.map(i=>linha(i,'',F,1)).join('')+linhaQ(d.q,F,1)+'</div><p class="nota">Leia o capítulo no LDI e faça as questões que estão nele. Vídeo é extra.</p>';
   $('plano').innerHTML=h;
   const atr=[];datas.filter(x=>x<HOJE).forEach(x=>P.dias[x].itens.forEach(i=>{if(!F.has(i.id))atr.push([x,i])}));
   $('atrBox').hidden=!atr.length;$('atrN').textContent=atr.length+' item(ns)';

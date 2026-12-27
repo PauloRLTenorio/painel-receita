@@ -5,7 +5,7 @@
     "fimEstudo": "2027-03-19",
     "metaHorasDia": 4.5,
     "fator": 1.5,
-    "atualizado": "2026-12-23"
+    "atualizado": "2026-12-27"
   },
   "disciplinas": [
     {
@@ -13,8 +13,17 @@
       "nome": "Legislação Tributária",
       "pts": 44,
       "bloco": "Específicas",
-      "curso": "Estratégia, Fábio Dutra + LTC (Eduardo da Rocha)",
-      "horas": 30.5
+      "curso": "Estratégia, Fábio Dutra",
+      "horas": 18.0
+    },
+    {
+      "id": "ltc",
+      "nome": "Legislação Tributária sobre o Consumo",
+      "pts": 44,
+      "ptsTxt": "junto com Leg. Tributária",
+      "bloco": "Específicas",
+      "curso": "Estratégia, LTC (Eduardo da Rocha)",
+      "horas": 12.5
     },
     {
       "id": "aduaneira",

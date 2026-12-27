@@ -170,8 +170,8 @@ a.vg{display:flex;justify-content:space-between;text-decoration:none;color:var(-
 </main>
 <footer id="rod"></footer>
 
-<script src="gerar.js?v=1"></script>
-<script src="estado.js?v=3"></script>
+<script src="gerar.js?v=5"></script>
+<script src="estado.js?v=5"></script>
 <script src="nuvem.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -302,7 +302,7 @@ function render(){
   $('mats').innerHTML=D.disciplinas.map(x=>{
     const p=por[x.id],pl=x.horas?x.horas*C.fator*60:0,pc=pl?Math.min(p.min/pl*100,100):0,qa=p.to?Math.round(p.ac/p.to*100):null;
     const ult=p.ult?(diff(p.ult,HOJE)===0?'hoje':'há '+diff(p.ult,HOJE)+' d'):'ainda não começou';
-    return '<div class="mat"><div class="mh"><b>'+x.nome+([...((P.dias[HOJE]||{}).itens||[]),(P.dias[HOJE]||{}).q].some(i=>i&&i.disc===x.id)?' <span class="tag t-sug">no plano de hoje</span>':'')+'</b><span>'+x.pts+' pts</span></div>'+
+    return '<div class="mat"><div class="mh"><b>'+x.nome+([...((P.dias[HOJE]||{}).itens||[]),(P.dias[HOJE]||{}).q].some(i=>i&&i.disc===x.id)?' <span class="tag t-sug">no plano de hoje</span>':'')+'</b><span>'+(x.ptsTxt||x.pts+' pts')+'</span></div>'+
      (pl?'<div class="bar"><i style="width:'+pc+'%"></i></div>':'')+
      (qa!==null?'<div class="bar q"><i style="width:'+qa+'%"></i></div>':'')+
      '<div class="ms"><span class="pill">'+x.curso+'</span>'+(pl?'<span>'+hm(p.min)+' de '+hm(pl)+'</span>':'<span>'+hm(p.min)+' estudados</span>')+(qa!==null?'<span>acerto '+qa+'% ('+p.to+' q.)</span>':'')+'<span>'+ult+'</span></div></div>'}).join('');

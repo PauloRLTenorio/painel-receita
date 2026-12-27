@@ -1,10 +1,11 @@
 // Gera o plano: o que estudar em cada dia (até 19/03/2027, sem sábado).
 // Usado pelo painel, pela página de capítulos e pela visão geral. No terminal: node gerar.js (grava plano.json).
 (function(g){
+const REFEITO=1798384282192,CORTE='2026-12-25';   // 27/12: voltou para a fila o que não foi estudado
 const FATOR=1.5,RESERVA=6,FIM='2027-03-19';
-const NOME=[['lt','legtrib',1.12],['la','aduaneira',1.12],['dt','dt',1.05],['prev','dt',1.0],['cont','contab',1.0],['flu','fluencia',.95],['port','port',.95],['rlm','rlm',.95],['est','rlm',.95],['const','const',.95],['adm','adm',.95],['adg','admgeral',.95],['adp','admgeral',.95],['fin','admgeral',.95],['fin2','admgeral',.95],['ing','ingles',.95]];
+const NOME=[['lt','legtrib',1.12],['ltc','ltc',1.12],['la','aduaneira',1.12],['dt','dt',1.05],['prev','dt',1.0],['cont','contab',1.0],['flu','fluencia',.95],['port','port',.95],['rlm','rlm',.95],['est','rlm',.95],['const','const',.95],['adm','adm',.95],['adg','admgeral',.95],['adp','admgeral',.95],['fin','admgeral',.95],['fin2','admgeral',.95],['ing','ingles',.95]];
 const LIBERA={'Segurança da informação':'2026-12-31','Política de IA':'2027-01-20'};
-const PESO2=['legtrib','aduaneira','dt','contab'];
+const PESO2=['legtrib','ltc','aduaneira','dt','contab'];
 const rnd=x=>{const f=Math.floor(x),d=x-f;return d>.5?f+1:d<.5?f:(f%2?f+1:f)};   // metade vai para o par
 const utc=s=>new Date(s+'T00:00:00Z'),iso=d=>d.toISOString().slice(0,10);
 const soma=(s,n)=>{const d=utc(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
@@ -17,7 +18,7 @@ function gerarPlano(C,fixos){
     S.set(k,{disc,r,itens:caps(n).map(([nm,m])=>[nm,m-(JA.get(ch(k,nm))||0)]).filter(x=>x[1]>0)});
     C[n].ch.forEach(([nm,m],j)=>{if(!C[n].sel.includes(j)&&!nm.startsWith('Apresentação'))bonus.push({disc,cap:nm,min:m})});
   });
-  S.set('disc',{disc:'discursiva',r:1,itens:caps(16).map(([nm,m])=>[nm,m-(JA.get(ch('disc',nm))||0)]).filter(x=>x[1]>0)});
+  S.set('disc',{disc:'discursiva',r:1,itens:caps(17).map(([nm,m])=>[nm,m-(JA.get(ch('disc',nm))||0)]).filter(x=>x[1]>0)});
   const liberado=(nm,d)=>Object.entries(LIBERA).every(([p,v])=>!nm.startsWith(p)||d>=v);
   const dias=[];for(let d=soma(Object.keys(fixos).sort().pop(),1);d<=FIM;d=soma(d,1))if(wd(d)!==6)dias.push(d);
   const peso=d=>wd(d)===5?.7:wd(d)===0?1.7:1;   // sexta mais curta; domingo ele tem o dia todo
@@ -31,13 +32,14 @@ function gerarPlano(C,fixos){
     const cap=resto*pesos[n]/pesos.slice(n).reduce((a,b)=>a+b,0),itens=[];let usado=0;
     const prox=k=>fila.get(k).find(c=>c[1]>0&&liberado(c[0],d));
     while(cap-usado>8){
-      const cand=[...S.keys()].filter(prox);if(!cand.length)break;
-      const hoje=new Set(itens.map(i=>i.k));let novos=cand.filter(k=>!hoje.has(k));
+      const hoje=new Set(itens.map(i=>i.k));
+      const cand=[...S.keys()].filter(k=>prox(k)&&!(k==='ltc'&&hoje.has(k)));if(!cand.length)break;   // LTC: um bloco curto por dia, para voltar mais vezes
+      let novos=cand.filter(k=>!hoje.has(k));
       if(hoje.size>=3||!novos.length){novos=cand.filter(k=>hoje.has(k));if(!novos.length)novos=cand}
-      if(!itens.length){const a=cand.filter(k=>['lt','la','dt'].includes(k));if(a.length)novos=a}   // todo dia começa por peso alto
+      if(!itens.length){const a=cand.filter(k=>['lt','ltc','la','dt'].includes(k));if(a.length)novos=a}   // todo dia começa por peso alto
       const chave=k=>(feito.get(k)/tot.get(k))/S.get(k).r;
       const k=novos.reduce((a,b)=>chave(b)<chave(a)?b:a),c=prox(k),falta=cap-usado;
-      let m=Math.min(c[1],75,Math.max(falta,20));if(c[1]-m<15)m=c[1];
+      let m=Math.min(c[1],k==='ltc'?45:75,Math.max(falta,20));if(c[1]-m<15)m=c[1];
       c[1]-=m;feito.set(k,feito.get(k)+m);usado+=m;
       const key=ch(k,c[0]);parte.set(key,(parte.get(key)||0)+1);
       const ja=itens.find(i=>i.k===k&&i.cap===c[0]);
@@ -58,10 +60,10 @@ function gerarPlano(C,fixos){
       plano[quando].itens.push({disc:i.disc,cap:i.cap,min:m,p:1,fim:true,rev:'curta',id});plano[quando].leit+=m;
     });
   });
-  const rv=['Legislação Tributária','Legislação Aduaneira','Direito Tributário','Previdenciário + 1 treino de discursiva','Contabilidade','Simulado completo'];
+  const rv=['Legislação Tributária e sobre o Consumo','Legislação Aduaneira','Direito Tributário','Previdenciário + 1 treino de discursiva','Contabilidade','Simulado completo'];
   revisao.forEach((d,i)=>{plano[d]={itens:[{disc:'rev',cap:'Revisão final: '+rv[i],min:120,p:1,fim:true,id:'rev|'+d}],q:null,leit:120,ques:60}});
   const sobra=[...fila.values()].flat().filter(c=>c[1]>0).map(c=>c[0]);
-  return{fator:FATOR,dias:plano,bonus,sobra};
+  return{fator:FATOR,dias:plano,bonus,sobra,refeito:REFEITO,corte:CORTE};
 }
 g.gerarPlano=gerarPlano;
 if(typeof module!=='undefined'&&require.main===module){

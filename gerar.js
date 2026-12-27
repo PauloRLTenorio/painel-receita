@@ -3,8 +3,10 @@
 (function(g){
 // Redistribuir o atraso: deixar em congelado.json só o que foi feito, trocar REFEITO (Date.now), CORTE (último dia guardado),
 // DESDE (dia em que recomeça) e Q_PENDENTE (questões ainda por fazer).
-const REFEITO=1798412707714,CORTE='2026-12-27',DESDE='2026-12-27';
+const REFEITO=1798414527674,CORTE='2026-12-27',DESDE='2026-12-27';
 const Q_PENDENTE={disc:'port',nome:'Português',tema:'Inferências e relações lógicas',id:'q|2026-12-22'};
+// capítulo acrescentado a um dia a pedido dele, sem redistribuir os outros dias (LTC Aula 00, 27/12)
+const EXTRA={'2026-12-27':[{disc:'ltc',cap:'1 LTC - Aula 00 - A Reforma na CF/88',min:135,p:1,fim:true,id:'ltc0|Reforma na CF/88|1'}]};
 const FATOR=1.5,RESERVA=6,FIM='2027-03-19';
 const NOME=[['lt','legtrib',1.12],['ltc','ltc',1.12],['la','aduaneira',1.12],['dt','dt',1.05],['prev','dt',1.0],['cont','contab',1.0],['flu','fluencia',.95],['port','port',.95],['rlm','rlm',.95],['est','rlm',.95],['const','const',.95],['adm','adm',.95],['adg','admgeral',.95],['adp','admgeral',.95],['fin','admgeral',.95],['fin2','admgeral',.95],['ing','ingles',.95]];
 const LIBERA={'Segurança da informação':'2026-12-31','Política de IA':'2027-01-20'};
@@ -66,6 +68,9 @@ function gerarPlano(C,fixos){
   });
   const rv=['Legislação Tributária e sobre o Consumo','Legislação Aduaneira','Direito Tributário','Previdenciário + 1 treino de discursiva','Contabilidade','Simulado completo'];
   revisao.forEach((d,i)=>{plano[d]={itens:[{disc:'rev',cap:'Revisão final: '+rv[i],min:120,p:1,fim:true,id:'rev|'+d}],q:null,leit:120,ques:60}});
+  Object.entries(EXTRA).forEach(([d,itens])=>{const v=plano[d];if(!v)return;
+    itens.filter(x=>!v.itens.some(i=>i.id===x.id)).forEach(x=>{v.itens.splice(1,0,{...x});v.leit+=x.min;v.ques+=rnd(x.min*(FATOR-1))});
+  });
   const sobra=[...fila.values()].flat().filter(c=>c[1]>0).map(c=>c[0]);
   return{fator:FATOR,dias:plano,bonus,sobra,refeito:REFEITO,corte:CORTE};
 }

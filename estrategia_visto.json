@@ -1,5 +1,5 @@
 {
- "conferido_em": "2026-12-25",
+ "conferido_em": "2026-12-26",
  "contagens": {
   "cursos_disciplinas_pos": 23,
   "passo_pos": 14,
@@ -16,12 +16,10 @@
  ],
  "financas_3_2": "só o capítulo 3.2.1 publicado; faltam 3.2.2 e 3.2.3",
  "nao_lido": [
-  "Passo de Finanças (2)",
   "Passo de Fluência",
   "tarefas das Trilhas",
   "demais Bizus",
-  "Finanças 3.2.x: ver se saiu capítulo novo",
-  "estatística do Passo de Previdenciário"
+  "Finanças 3.2.x: ver se saiu capítulo novo"
  ],
  "capitulos": {
   "0 Legislação Tributária": [
@@ -395,6 +393,6 @@
  "trilha": "Trilha Estratégica: 00 liberada; 01 em 28/12, depois semanal até 12 em 15/03. Tem revisão com questões, revisão cumulativa e revisão final (Bizu). ~25h/semana.",
  "comparacao_passo_2026-12-25": {
   "aduaneira": "alinhada ao plano",
-  "legtrib": "ALERTA: ITR e IOF = 25% da FGV (17 de 68) e estão fora do plano (1 estrela); CSLL/CIDE 7,4% também fora. Aguardando decisão dele."
+  "legtrib": "Resolvido 26/12: ITR, IOF e CSLL/CIDE entraram no plano (Passo tem prioridade)."
  }
 }

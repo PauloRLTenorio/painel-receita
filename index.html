@@ -40,6 +40,7 @@ main{margin-top:-52px}
 .it:first-child{border-top:0}
 .it input{margin-top:3px;width:18px;height:18px}
 .it small{display:block;color:var(--mut);font-size:12px}
+.it small.guia{color:inherit}.guia b{color:#c98a00}
 .tag{font-size:11px;border-radius:20px;padding:1px 8px;color:#fff;white-space:nowrap}
 .t-rev{background:var(--azul)}.t-sug{background:var(--ouro);color:#412a00}.t-atr{background:var(--bad)}
 .vazio{color:var(--mut);font-size:13.5px;padding:6px 0}
@@ -170,8 +171,8 @@ a.vg{display:flex;justify-content:space-between;text-decoration:none;color:var(-
 </main>
 <footer id="rod"></footer>
 
-<script src="gerar.js?v=6"></script>
-<script src="estado.js?v=6"></script>
+<script src="gerar.js?v=7"></script>
+<script src="estado.js?v=7"></script>
 <script src="nuvem.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -221,7 +222,7 @@ function init(){
   render();
   $('fData').value=HOJE;
   $('fDisc').innerHTML=D.disciplinas.map(x=>'<option value="'+x.id+'">'+x.nome+'</option>').join('');
-  $('rod').innerHTML='Plano de horas: duração dos cursos do Estratégia × '+C.fator+' (tempo de questões e revisão). Atualizado em '+C.atualizado.split('-').reverse().join('/')+'. Os dados vêm do arquivo que o Claude atualiza.';
+  $('rod').innerHTML='Horas no seu ritmo: leitura em dobro nos ★★★; ★★ pelo Passo (tempo estimado). Atualizado em '+C.atualizado.split('-').reverse().join('/')+'. Os dados vêm do arquivo que o Claude atualiza.';
 }
 
 let P=null,VER=null;
@@ -236,9 +237,15 @@ function det(id,F,marca){
   if(!marca)return '<small><b>'+x.r+'</b></small><small>'+x.t.join('<br>')+'</small>';
   return '<small><b>'+x.r+'</b></small><small>'+n+' de '+x.t.length+' tópicos lidos</small><div class="tops">'+x.t.map((t,k)=>'<label><input type="checkbox" data-p="'+id+'#'+k+'"'+(feito(k)?' checked':'')+'> '+t+'</label>').join('')+'</div>';
 }
+const dur=i=>i.rev||i.e?i.min:i.min*1.5;
+function guia(i){
+  if(!i.e||i.rev||i.disc==='discursiva')return '';
+  const modo=i.modo||(i.e>=3?'completo':i.id.startsWith('dt|')?'teoria':'passo');
+  return '<small class="guia"><b>'+'★'.repeat(i.e)+'</b> '+({completo:'Capítulo completo + questões dele',passo:'Passo Estratégico + questões · material completo só onde errar',teoria:'Teoria + 5 a 10 questões (não há Passo)'})[modo]+'</small>';
+}
 function linha(i,data,F,marca){
   const parte=(i.p>1||!i.fim)?' <span class="nota">(parte '+i.p+')</span>':'';
-  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b>'+(i.rev?' <span class="tag t-rev">revisão '+(i.rev==='curta'?'':'cumulativa')+'</span>':'')+'<br>'+i.cap+parte+'<small>'+(data?data+' · ':'')+(i.rev?'≈ '+hm(i.min)+' · '+(i.rev==='curta'?'releia os grifos, o botão Resumo do LDI e refaça as questões erradas':'resolva sem consulta'):'≈ '+hm(i.min*1.5)+' com questões')+'</small>'+det(i.id,F,marca)+'</div></div>';
+  return '<div class="it'+(F.has(i.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+i.id+'"'+(F.has(i.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>'+nomeDisc(i)+'</b>'+(i.rev?' <span class="tag t-rev">revisão '+(i.rev==='curta'?'':'cumulativa')+'</span>':'')+'<br>'+i.cap+parte+guia(i)+'<small>'+(data?data+' · ':'')+(i.rev?'≈ '+hm(i.min)+' · '+(i.rev==='curta'?'releia os grifos, o botão Resumo do LDI e refaça as questões erradas':'resolva sem consulta'):'≈ '+hm(dur(i))+' com questões')+'</small>'+det(i.id,F,marca)+'</div></div>';
 }
 const linhaQ=(q,F,marca,min)=>q?'<div class="it'+(F.has(q.id)?' ok':'')+'">'+(marca?'<input type="checkbox" data-p="'+q.id+'"'+(F.has(q.id)?' checked':'')+'>':'<span>•</span>')+'<div><b>Questões · '+q.nome+'</b><br>'+q.tema+'<small>15 questões, sem teoria</small></div></div>':'';
 const br=d=>DSEM[dt(d).getDay()].slice(0,3)+' '+dt(d).getDate()+'/'+pad(dt(d).getMonth()+1);
@@ -252,7 +259,7 @@ function desenhaPlano(){
   const ids=d.itens.map(i=>i.id).concat(d.q?[d.q.id]:[]),n=ids.filter(x=>F.has(x)).length;
   // quanto falta: cada item pesa o seu tempo; tópico marcado desconta a fatia dele
   const fr=i=>F.has(i.id)?1:(DET[i.id]?DET[i.id].t.filter((_,k)=>F.has(i.id+'#'+k)).length/DET[i.id].t.length:0);
-  const falta=d.itens.reduce((s,i)=>s+i.min*(i.rev?1:1.5)*(1-fr(i)),0);
+  const falta=d.itens.reduce((s,i)=>s+dur(i)*(1-fr(i)),0);
   const h=(!P.dias[HOJE]&&k===datas.findIndex(x=>x>HOJE)?'<p class="nota">Hoje não tem meta. Este é o próximo dia.</p>':'')+
     '<p class="resumo">'+(falta<1?'<b>Meta do dia cumprida ✅</b> · de '+hm(d.leit+d.ques):'Faltam <b>'+hm(falta)+'</b> de '+hm(d.leit+d.ques))+' com as questões · '+n+' de '+ids.length+' feitos</p><div class="lista">'+d.itens.map(i=>linha(i,'',F,1)).join('')+linhaQ(d.q,F,1)+'</div><p class="nota">Leia o capítulo no LDI e faça as questões que estão nele. Vídeo é extra.</p>';
   $('plano').innerHTML=h;
@@ -288,7 +295,8 @@ function render(){
   // semana (segunda a domingo)
   const dw=(dt(HOJE).getDay()+6)%7,ini=add(HOJE,-dw);
   $('kSem').textContent=hh(min(S.filter(x=>x.data>=ini&&x.data<=HOJE)));
-  const plano=D.disciplinas.reduce((s,x)=>s+(x.horas||0),0)*C.fator*60;
+  const PL={};Object.values(P.dias).forEach(v=>v.itens.forEach(i=>PL[i.disc]=(PL[i.disc]||0)+dur(i)));
+  const plano=Object.values(PL).reduce((a,b)=>a+b,0);
   const estudado=min(S.filter(x=>x.tipo!=='Discursiva'));
   $('kTot').textContent=hh(min(S));$('kTotS').textContent='de '+Math.round(plano/60)+'h do plano';
   // sequência
@@ -300,10 +308,10 @@ function render(){
   // matérias
   const por={};D.disciplinas.forEach(x=>por[x.id]={min:0,ac:0,to:0,ult:null});
   S.forEach(x=>{const p=por[x.disc];if(!p)return;p.min+=x.min||0;if(x.total>0){p.ac+=x.acertos;p.to+=x.total}if(!p.ult||x.data>p.ult)p.ult=x.data});
-  const prior=D.disciplinas.filter(x=>x.horas).map(x=>{const pl=x.horas*C.fator*60,fe=Math.min(por[x.id].min/pl,1);return{x,score:x.pts*(1-fe)}}).sort((a,b)=>b.score-a.score);
+  const prior=D.disciplinas.filter(x=>x.horas).map(x=>{const pl=PL[x.id]||1,fe=Math.min(por[x.id].min/pl,1);return{x,score:x.pts*(1-fe)}}).sort((a,b)=>b.score-a.score);
   const sug=prior.length?prior[0].x:null;
   $('mats').innerHTML=D.disciplinas.map(x=>{
-    const p=por[x.id],pl=x.horas?x.horas*C.fator*60:0,pc=pl?Math.min(p.min/pl*100,100):0,qa=p.to?Math.round(p.ac/p.to*100):null;
+    const p=por[x.id],pl=PL[x.id]||0,pc=pl?Math.min(p.min/pl*100,100):0,qa=p.to?Math.round(p.ac/p.to*100):null;
     const ult=p.ult?(diff(p.ult,HOJE)===0?'hoje':'há '+diff(p.ult,HOJE)+' d'):'ainda não começou';
     return '<div class="mat"><div class="mh"><b>'+x.nome+([...((P.dias[HOJE]||{}).itens||[]),(P.dias[HOJE]||{}).q].some(i=>i&&i.disc===x.id)?' <span class="tag t-sug">no plano de hoje</span>':'')+'</b><span>'+(x.ptsTxt||x.pts+' pts')+'</span></div>'+
      (pl?'<div class="bar"><i style="width:'+pc+'%"></i></div>':'')+
